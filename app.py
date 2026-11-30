@@ -268,6 +268,7 @@ def save_config_to_supabase(user_id: str):
             'name': st.session_state.get('name_value', ''),
             'bio': st.session_state.get('bio_value', ''),
             'telegram_chat_id': st.session_state.get('telegram_chat_id_value', ''),
+            'contact_email': st.session_state.get('contact_email', ''),
             'theme_choice': st.session_state.get('theme_choice_value', 'gradient'),
             'theme_color': st.session_state.get('theme_color_value', '#667eea'),
             'font_choice': st.session_state.get('font_choice_value', 'Inter'),
@@ -305,6 +306,7 @@ def load_config_from_supabase(user_id: str):
         st.session_state['name_value'] = profile.get('name', '')
         st.session_state['bio_value'] = profile.get('bio', '')
         st.session_state['telegram_chat_id_value'] = profile.get('telegram_chat_id', '')
+        st.session_state['contact_email'] = profile.get('contact_email', '')
         st.session_state['theme_choice_value'] = profile.get('theme_choice', 'gradient')
         st.session_state['theme_color_value'] = profile.get('theme_color', '#667eea')
         st.session_state['font_choice_value'] = profile.get('font_choice', 'Inter')
@@ -1499,6 +1501,7 @@ if public_user_id:
         theme_choice=profile.get('theme_choice') or config.get('theme_choice', 'gradient'),
         font_choice=profile.get('font_choice') or config.get('font_choice', 'Inter'),
         dark_mode=profile.get('dark_mode') or config.get('dark_mode', False),
+        contact_email=profile.get('contact_email', ''),
         faq_items=config.get('faq_items', []),
         countdown_date=config.get('countdown_date', ''),
         countdown_title=config.get('countdown_title', 'До події залишилось'),
