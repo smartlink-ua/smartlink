@@ -1489,8 +1489,7 @@ if public_user_id:
             config = {}
         # 🔍 ФІНАЛЬНИЙ ДЕТЕКТОР: Показує, що РЕАЛЬНО прийшло з бази даних
     
-
-    # УВАГА: Цей рядок має починатися з рівно 4 пробілів від початку рядка!
+        # УВАГА: Цей рядок має починатися з рівно 4 пробілів від початку рядка!
     html_content = generate_full_html(
         name=profile.get('name') or config.get('name', 'SmartLink'),
         bio=profile.get('bio') or config.get('bio', ''),
@@ -1501,7 +1500,6 @@ if public_user_id:
         theme_choice=profile.get('theme_choice') or config.get('theme_choice', 'gradient'),
         font_choice=profile.get('font_choice') or config.get('font_choice', 'Inter'),
         dark_mode=profile.get('dark_mode') or config.get('dark_mode', False),
-        contact_email=profile.get('contact_email', ''),
         faq_items=config.get('faq_items', []),
         countdown_date=config.get('countdown_date', ''),
         countdown_title=config.get('countdown_title', 'До події залишилось'),
@@ -1514,7 +1512,7 @@ if public_user_id:
         gallery_images=config.get('gallery_images', []),
         contact_title=config.get('contact_title', ''),
         contact_info=config.get('contact_info', ''),
-        contact_email=config.get('contact_email', ''),  # <--- ДОДАНО ЦЕЙ РЯДОК
+        contact_email=profile.get('contact_email', '') or config.get('contact_email', ''),  # <-- ТІЛЬКИ ОДИН РАЗ!
         products=products,
         supabase_url=os.getenv('SUPABASE_URL', 'https://nwuijdpamsijypmviwra.supabase.co'),
         supabase_anon_key=os.getenv('SUPABASE_KEY', ''),
