@@ -291,7 +291,13 @@ def save_config_to_supabase(user_id: str):
         st.success("✅ Дані збережено в базу!")
         return True
     except Exception as e:
-        st.error(f"❌ Помилка збереження в Supabase: {e}")
+        # 🔍 Детальна діагностика помилки бази даних
+        error_msg = str(e)
+        print(f"🔴 КРИТИЧНА ПОМИЛКА SUPABASE ПРИ ЗБЕРЕЖЕННІ: {error_msg}")
+        st.error(f"❌ Детальна помилка бази даних: {error_msg}")
+        
+        # Додатково показуємо, що саме ми намагалися зберегти
+        st.warning("⚠️ Спроба зберегти такі дані викликала помилку. Перевірте типи даних у Supabase.")
         return False
 def load_config_from_supabase(user_id: str):
     """Завантажує ВСЮ конфігурацію користувача з Supabase (безпечна версія)."""
