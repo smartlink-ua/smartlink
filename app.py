@@ -2106,21 +2106,20 @@ with tab2:
                     if st.button("🗑️", key=f"feat_del_{idx}"):
                         st.session_state.features.pop(idx); st.rerun()
     
-    with st.expander("📸 Галерея зображень"):
-        st.write("Додайте фотографії до галереї")
+        with st.expander("📸 Галерея зображень"):
+          st.write("Додайте фотографії до галереї")
         current_plan = get_user_plan_status(st.session_state.user_id)
         
         # 1. Перевірка ліміту ПЕРЕД тим, як показувати форму
         if len(st.session_state.gallery_images) >= current_plan['gallery_limit'] and not current_plan['is_pro']:
             st.warning(f"🔒 Ліміт тарифу {current_plan['name']}: максимум {current_plan['gallery_limit']} фото в галереї. Оновіть тариф, щоб додати більше!")
         else:
-            # 2. Форма додавання (об'єднана для зручності)
+            # 2. Форма додавання
             gallery_option = st.radio("Як додати фото?", ["Завантажити файл", "Вставити посилання (URL)"], horizontal=True, key="gallery_option")
             with st.form(key='gallery_form'):
                 if gallery_option == "Завантажити файл":
                     uploaded_gallery_img = st.file_uploader("Оберіть зображення", type=['png', 'jpg', 'jpeg', 'gif'], key="gallery_upload")
                     img_caption = st.text_input("Підпис (необов'язково)", key="cap_file")
-                    img_url = ""
                 else:
                     uploaded_gallery_img = None
                     img_url = st.text_input("URL зображення", placeholder="https://example.com/photo.jpg", key="gallery_url")
@@ -2128,15 +2127,11 @@ with tab2:
                 
                 if st.form_submit_button("➕ Додати фото"):
                     if gallery_option == "Завантажити файл" and uploaded_gallery_img is not None:
-                      if st.form_submit_button("➕ Додати фото"):
-                        if gallery_option == "Завантажити файл" and uploaded_gallery_img is not None:
-                         img_url = upload_image_to_storage(uploaded_gallery_img, folder='gallery')
+                        img_url = upload_image_to_storage(uploaded_gallery_img, folder='gallery')
                         if img_url:
-                         st.session_state.gallery_images.append({"src": img_url, "caption": img_caption})
-                        st.success("✅ Фото додано!")
-                        st.rerun()    
-                        st.success("✅ Фото додано!")
-                        st.rerun()
+                            st.session_state.gallery_images.append({"src": img_url, "caption": img_caption})
+                            st.success("✅ Фото додано!")
+                            st.rerun()
                     elif gallery_option == "Вставити посилання (URL)" and img_url:
                         st.session_state.gallery_images.append({"src": img_url, "caption": img_caption})
                         st.success("✅ Фото додано!")
@@ -2179,32 +2174,43 @@ with tab2:
             st.warning("️ Email не вказано! Форма буде показувати 'Тимчасово недоступна'.")
     with st.expander("🛍️ Каталог товарів"):
         st.write("Додайте товари для продажу")
-        product_img_option = st.radio("Як додати зображення товару?", ["Завантажити файл", "Вставити посилання (URL)", "Без зображення"], horizontal=True, key="product_img_option")
+        product_img_option = st.radio("Як додати зображення товару?", 
+                                       ["Завантажити файл", "Вставити посилання (URL)", "Без зображення"], 
+                                       horizontal=True, key="product_img_option")
         with st.form(key='product_form'):
             col1, col2 = st.columns(2)
             with col1: prod_title = st.text_input("Назва товару")
             with col2: prod_price = st.number_input("Ціна (USD)", min_value=0, value=10, step=1)
             prod_desc = st.text_input("Опис (необов'язково)")
             prod_image = ""
+            
             if product_img_option == "Завантажити файл":
                 uploaded_prod_img = st.file_uploader("Оберіть зображення товару", type=['png', 'jpg', 'jpeg'], key="product_upload")
-            if product_img_option == "Завантажити файл":
-                uploaded_prod_img = st.file_uploader("Оберіть зображення товару", type=['png', 'jpg', 'jpeg'], key="product_upload")
-                if uploaded_prod_img is not None: prod_image = upload_image_to_storage(uploaded_prod_img, folder='products')
+                if uploaded_prod_img is not None:
+                    prod_image = upload_image_to_storage(uploaded_prod_img, folder='products')
             elif product_img_option == "Вставити посилання (URL)":
                 prod_image = st.text_input("URL зображення", placeholder="https://example.com/product.jpg")
+            
             prod_link = st.text_input("Посилання для покупки (необов'язково)", placeholder="https://...")
+            
             if st.form_submit_button("➕ Додати товар"):
                 current_plan = get_user_plan_status(st.session_state.user_id)
                 
                 if not current_plan['is_pro'] and len(st.session_state.products) >= current_plan['products']:
                     st.error(f"🔒 Ліміт тарифу {current_plan['name']}: максимум {current_plan['products']} товарів.")
                 elif prod_title:
-                    st.session_state.products.append({"title": prod_title, "price": prod_price, "description": prod_desc, "image": prod_image, "buy_link": prod_link})
+                    st.session_state.products.append({
+                        "title": prod_title, 
+                        "price": prod_price, 
+                        "description": prod_desc, 
+                        "image": prod_image, 
+                        "buy_link": prod_link
+                    })
                     st.success(f"✅ Товар '{prod_title}' додано!")
                     st.rerun()
                 else:
                     st.warning("⚠️ Введіть назву товару!")
+                    
         if st.session_state.products:
             st.markdown("**Додані товари:**")
             for idx, prod in enumerate(st.session_state.products):
@@ -2215,7 +2221,8 @@ with tab2:
                     if prod.get('image'): st.image(prod['image'], width=80)
                 with col2:
                     if st.button("🗑️", key=f"prod_del_{idx}"):
-                        st.session_state.products.pop(idx); st.rerun()
+                        st.session_state.products.pop(idx)
+                        st.rerun()
     
     with st.expander("💻 Власний HTML-код"):
         st.warning("⚠️ Будьте обережні!")
