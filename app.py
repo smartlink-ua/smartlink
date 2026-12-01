@@ -1631,6 +1631,169 @@ if public_user_id:
 # ============================================================================
 
 st.set_page_config(**PAGE_CONFIG)
+# ============================================================================
+# 🎨 КАСТОМНИЙ ДИЗАЙН (UI/UX ОПТИМІЗАЦІЯ)
+# ============================================================================
+st.markdown("""
+<style>
+/* === ПРИХОВУЄМО СТАНДАРТНІ ЕЛЕМЕНТИ STREAMLIT === */
+#MainMenu, header, footer, .stAppDeployButton, .viewerBadge, .stDecoration {
+    visibility: hidden;
+    display: none !important;
+}
+header[data-testid="stHeader"] {
+    display: none !important;
+    background-color: transparent !important;
+}
+
+/* === ЗАГАЛЬНИЙ ФОН ДОДАТКУ === */
+.stApp {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+}
+
+/* === КОНТЕЙНЕР ЗІ ЗМІСТОМ === */
+.block-container {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 24px;
+    padding: 40px !important;
+    margin: 20px auto !important;
+    max-width: 1200px !important;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+    backdrop-filter: blur(10px);
+}
+
+/* === ЗАГОЛОВКИ === */
+h1 {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-weight: 800 !important;
+    font-size: 2.5rem !important;
+    margin-bottom: 10px !important;
+}
+h2, h3 {
+    color: #333 !important;
+    font-weight: 700 !important;
+}
+
+/* === КНОПКИ (Головне покращення!) === */
+.stButton > button {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    color: white !important;
+    border: none !important;
+    padding: 12px 30px !important;
+    border-radius: 50px !important;
+    font-weight: 600 !important;
+    font-size: 15px !important;
+    transition: all 0.3s ease !important;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4) !important;
+}
+.stButton > button:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6) !important;
+    filter: brightness(1.1) !important;
+}
+.stButton > button:active {
+    transform: translateY(0) !important;
+}
+
+/* === КНОПКИ "PRIMARY" (Головна кнопка "Згенерувати сайт") === */
+.stButton > button[kind="primary"] {
+    background: linear-gradient(135deg, #00c853 0%, #009624 100%) !important;
+    box-shadow: 0 4px 15px rgba(0, 200, 83, 0.4) !important;
+}
+.stButton > button[kind="primary"]:hover {
+    box-shadow: 0 8px 25px rgba(0, 200, 83, 0.6) !important;
+}
+
+/* === ПОЛЯ ВВОДУ === */
+.stTextInput > div > div > input,
+.stTextArea > div > div > textarea,
+.stNumberInput > div > div > input,
+.stSelectbox > div > div > div {
+    border: 2px solid #e0e0e0 !important;
+    border-radius: 12px !important;
+    padding: 10px 15px !important;
+    transition: all 0.3s ease !important;
+    background: white !important;
+}
+.stTextInput > div > div > input:focus,
+.stTextArea > div > div > textarea:focus,
+.stNumberInput > div > div > input:focus {
+    border-color: #667eea !important;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1) !important;
+    outline: none !important;
+}
+
+/* === ВКЛАДКИ (Tabs) === */
+.stTabs [data-baseweb="tab-list"] {
+    gap: 8px !important;
+    background: rgba(102, 126, 234, 0.05) !important;
+    padding: 8px !important;
+    border-radius: 16px !important;
+}
+.stTabs [data-baseweb="tab"] {
+    background: transparent !important;
+    border: none !important;
+    padding: 10px 20px !important;
+    border-radius: 12px !important;
+    color: #666 !important;
+    font-weight: 600 !important;
+    transition: all 0.3s ease !important;
+}
+.stTabs [aria-selected="true"] {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    color: white !important;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3) !important;
+}
+
+/* === EXPANDER (Розкривні блоки) === */
+.streamlit-expanderHeader {
+    background: rgba(102, 126, 234, 0.05) !important;
+    border-radius: 12px !important;
+    padding: 15px 20px !important;
+    font-weight: 600 !important;
+    border: 1px solid rgba(102, 126, 234, 0.1) !important;
+    transition: all 0.3s ease !important;
+}
+.streamlit-expanderHeader:hover {
+    background: rgba(102, 126, 234, 0.1) !important;
+    border-color: #667eea !important;
+}
+
+/* === ПОВІДОМЛЕННЯ (Success, Error, Info) === */
+.stAlert {
+    border-radius: 12px !important;
+    border: none !important;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05) !important;
+}
+
+/* === ПРОГРЕС-БАР === */
+.stProgress > div > div > div > div {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    border-radius: 10px !important;
+}
+
+/* === КОЛОНКИ === */
+[data-testid="column"] {
+    padding: 10px !important;
+}
+
+/* === RADIO BUTTONS === */
+.stRadio > div {
+    background: rgba(102, 126, 234, 0.03) !important;
+    padding: 10px !important;
+    border-radius: 12px !important;
+}
+
+/* === ЧЕКБОКСИ === */
+.stCheckbox > label {
+    font-weight: 500 !important;
+}
+</style>
+""", unsafe_allow_html=True)
 
 # Перевіряємо, чи користувач увійшов у систему
 if 'user_id' not in st.session_state:
