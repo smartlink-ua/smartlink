@@ -947,7 +947,7 @@ def generate_products_block(products: List[Dict], theme_color: str) -> str:
 # ГЕНЕРАЦІЯ ПОВНОГО HTML
 # ============================================================================
 
-def generate_full_html(name, bio, avatar_image_data_uri, links, theme_color, theme_choice, font_choice, dark_mode, background_image_data_uri, faq_items, countdown_date, countdown_title, custom_html, gif_url, gif_caption, quote_text, quote_author, features, gallery_images, contact_title, contact_info, products, contact_email='', supabase_url='', supabase_anon_key='', profile_id=''):
+def generate_full_html(name, bio, avatar_image_data_uri, links, theme_color, theme_choice, font_choice, dark_mode, background_image_data_uri, faq_items, countdown_date, countdown_title, custom_html, gif_url, gif_caption, quote_text, quote_author, features, gallery_images, contact_title, contact_info, products, contact_email='', supabase_url='', supabase_anon_key='', profile_id='', og_image_url=''):
     icon_svg = generate_icon_svg(name, theme_color)
     icon_data_uri = svg_to_data_uri(icon_svg)
     theme_styles = get_theme_styles(theme_choice, theme_color)
@@ -986,27 +986,43 @@ def generate_full_html(name, bio, avatar_image_data_uri, links, theme_color, the
     return f"""<!DOCTYPE html>
 <html lang="uk">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>{name}</title>
-    <meta name="theme-color" content="{theme_color}">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="{name}">
-    <link rel="apple-touch-icon" href="{icon_data_uri}">
-    <link rel="icon" type="image/svg+xml" href="{icon_data_uri}">
-    <link rel="manifest" href="{manifest_data_uri}">
-    <meta name="description" content="{bio}">
-    <meta property="og:title" content="{name}">
-    <meta property="og:description" content="{bio}">
-    <meta property="og:type" content="website">
-    <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="{name}">
-    <meta name="twitter:description" content="{bio}">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family={font_choice.replace(' ', '+')}:wght@400;600;700&display=swap" rel="stylesheet">
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+        <title>{name}</title>
+        <meta name="theme-color" content="{theme_color}">
+
+        <!-- SEO Meta Tags -->
+        <meta name="description" content="{bio if bio else f'🚀 {name} - створи свій сайт за 5 хвилин!'}">
+        <meta name="keywords" content="smartlink, посилання, сайт, {name}">
+
+        <!-- Open Graph / Facebook / Telegram / Viber -->
+        <meta property="og:type" content="website">
+        <meta property="og:url" content="https://smartlinks.streamlit.app/?user={profile_id}">
+        <meta property="og:title" content="{name}">
+        <meta property="og:description" content="{bio if bio else f'🚀 {name} - створи свій сайт за 5 хвилин!'}">
+        <meta property="og:image" content="{og_image_url if og_image_url and not og_image_url.startswith('data:') else icon_data_uri}">
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+        <meta property="og:site_name" content="SmartLink">
+
+        <!-- Twitter Card -->
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:title" content="{name}">
+        <meta name="twitter:description" content="{bio if bio else f'🚀 {name} - створи свій сайт за 5 хвилин!'}">
+        <meta name="twitter:image" content="{og_image_url if og_image_url and not og_image_url.startswith('data:') else icon_data_uri}">
+
+        <!-- PWA & Favicon -->
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+        <meta name="apple-mobile-web-app-title" content="{name}">
+        <link rel="apple-touch-icon" href="{icon_data_uri}">
+        <link rel="icon" type="image/svg+xml" href="{icon_data_uri}">
+        <link rel="manifest" href="{manifest_data_uri}">
+
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family={font_choice.replace(' ', '+')}:wght@400;600;700&display=swap" rel="stylesheet">
     <script>
         window.SUPABASE_URL = '{supabase_url}';
         window.SUPABASE_ANON_KEY = '{supabase_anon_key}';
@@ -2133,6 +2149,40 @@ with tab1:
     
     if avatar_image_data_uri:
         progress_items += 1
+        # ============================================================================
+    # 🌐 OG ЗОБРАЖЕННЯ (для соцмереж)
+    # ============================================================================
+    st.subheader("🌐 Зображення для соцмереж (Open Graph)")
+    st.caption("Ця картинка з'явиться, коли ви ділитеся посиланням у Telegram, Viber, Facebook")
+    st.info("💡 **Рекомендований розмір:** 1200×630 пікселів (або будь-яке інше зображення, яке буде обрізано)")
+    
+    og_option = st.radio("Як додати OG зображення?", ["Завантажити файл", "Вставити посилання (URL)", "Використати аватар"], horizontal=True, key="og_option")
+    
+    if 'og_image_url' not in st.session_state:
+        st.session_state.og_image_url = ''
+    
+    if og_option == "Завантажити файл":
+        uploaded_og = st.file_uploader("Оберіть зображення для соцмереж", type=['png', 'jpg', 'jpeg'], key="og_upload")
+        if uploaded_og is not None:
+            og_url = upload_image_to_storage(uploaded_og, folder='og-images')
+            st.session_state.og_image_url = og_url
+            st.success("✅ OG зображення завантажено!")
+    elif og_option == "Вставити посилання (URL)":
+        og_url_input = st.text_input("URL зображення", 
+                                      value=st.session_state.og_image_url if not st.session_state.og_image_url.startswith('data:') else '',
+                                      placeholder="https://example.com/og-image.jpg",
+                                      key="og_url_input")
+        if og_url_input:
+            st.session_state.og_image_url = og_url_input
+    else:  # Використати аватар
+        if st.session_state.get('avatar_image_data_uri'):
+            st.session_state.og_image_url = st.session_state.avatar_image_data_uri
+            st.success("✅ Буде використано аватар як OG зображення")
+        else:
+            st.warning("⚠️ Спочатку додайте аватар у розділі вище")
+    
+    if st.session_state.og_image_url:
+        st.image(st.session_state.og_image_url, width=300, caption="✅ Поточне OG зображення")    
 
     st.subheader("🎨 Обери стиль")
     col1, col2 = st.columns(2)
