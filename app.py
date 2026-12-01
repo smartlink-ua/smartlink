@@ -376,6 +376,25 @@ def load_config_from_supabase(user_id: str):
         return False
     
 def export_config():
+    # 1. Очищаємо галерею від великих Base64 рядків для JSON
+    safe_gallery = []
+    for img in st.session_state.get('gallery_images', []):
+        src = img.get('src', '')
+        # Якщо це Base64 і він великий (>10000 символів), не зберігаємо його в JSON
+        if src.startswith('data:image') and len(src) > 10000:
+            continue 
+        safe_gallery.append(img)
+
+    # 2. Очищаємо товари від великих Base64 зображень для JSON
+    safe_products = []
+    for prod in st.session_state.get('products', []):
+        safe_prod = prod.copy()
+        img = safe_prod.get('image', '')
+        if img and img.startswith('data:image') and len(img) > 10000:
+            safe_prod['image'] = '' # Залишаємо порожнім у JSON, але в пам'яті воно є
+        safe_products.append(safe_prod)
+
+    # 3. Формуємо легкий JSON (без avatar_image_data_uri, бо він вже йде в profile_data)
     config = {
         'name': st.session_state.get('name_value', ''),
         'bio': st.session_state.get('bio_value', ''),
@@ -383,8 +402,6 @@ def export_config():
         'theme_choice': st.session_state.get('theme_choice_value', 'gradient'),
         'font_choice': st.session_state.get('font_choice_value', 'Inter'),
         'dark_mode': st.session_state.get('dark_mode_value', False),
-        'avatar_image_data_uri': st.session_state.get('avatar_image_data_uri', ''),
-        # 'background_image_data_uri' видалено - зберігається окремо в background_url
         'links_list': st.session_state.get('links_list', []),
         'faq_items': st.session_state.get('faq_items', []),
         'countdown_date': st.session_state.get('countdown_date', ''),
@@ -395,11 +412,11 @@ def export_config():
         'quote_text': st.session_state.get('quote_text', ''),
         'quote_author': st.session_state.get('quote_author', ''),
         'features': st.session_state.get('features', []),
-        'gallery_images': st.session_state.get('gallery_images', []),
+        'gallery_images': safe_gallery,       # <-- Використовуємо очищений список
         'contact_title': st.session_state.get('contact_title', ''),
         'contact_info': st.session_state.get('contact_info', ''),
         'contact_email': st.session_state.get('contact_email', ''),
-        'products': st.session_state.get('products', []),
+        'products': safe_products,            # <-- Використовуємо очищений список
     }
     return json.dumps(config, ensure_ascii=False, indent=2)
 def import_config(json_string):
