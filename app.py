@@ -1487,6 +1487,13 @@ if public_user_id:
         except Exception as e:
             print(f"Помилка читання JSON: {e}")
             config = {}
+                    # 🔍 ДІАГНОСТИКА: Що РЕАЛЬНО прийшло з бази даних?
+        print(f"🔍 ДІАГНОСТИКА публічного сайту:")
+        print(f"  - Розмір site_config: {len(str(config))} символів")
+        print(f"  - FAQ items: {len(config.get('faq_items', []))} шт")
+        print(f"  - Contact title: '{config.get('contact_title', '')}'")
+        print(f"  - Contact email: '{config.get('contact_email', '')}'")
+        print(f"  - Усі ключі в config: {list(config.keys())}")
         # 🔍 ФІНАЛЬНИЙ ДЕТЕКТОР: Показує, що РЕАЛЬНО прийшло з бази даних
     
         # УВАГА: Цей рядок має починатися з рівно 4 пробілів від початку рядка!
