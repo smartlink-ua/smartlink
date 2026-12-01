@@ -290,9 +290,9 @@ def activate_pro_trial(user_id: str) -> bool:
     except Exception as e:
         print(f"Помилка активації триалу: {e}")
         return False
-    def upload_file_to_storage(user_id: str, file_data: bytes, file_name: str,
+def upload_file_to_storage(user_id: str, file_data: bytes, file_name: str,
                            folder: str = 'general', content_type: str = 'image/jpeg') -> str:
-      """
+    """
     Завантажує файл у Supabase Storage (bucket 'user-content')
     і повертає публічне URL-посилання. У разі помилки повертає ''.
     """
@@ -327,4 +327,4 @@ def activate_pro_trial(user_id: str) -> bool:
 
     except Exception as e:
         print(f"❌ Помилка завантаження файлу у Storage: {e}")
-        return ""
+        return ""   
