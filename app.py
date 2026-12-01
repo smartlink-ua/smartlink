@@ -124,6 +124,44 @@ def image_to_data_uri(uploaded_file) -> Optional[str]:
         mime_type = 'tiff'
     
     return f"data:image/{mime_type};base64,{encoded}"
+def upload_image_to_storage(uploaded_file, folder: str = 'general') -> str:
+    """
+    Завантажує зображення у Supabase Storage і повертає URL.
+    Якщо завантаження не вдалося, повертає порожній рядок.
+    """
+    if uploaded_file is None:
+        return ""
+    
+    try:
+        # Генеруємо унікальне ім'я файлу
+        import uuid
+        file_extension = uploaded_file.name.split('.')[-1].lower()
+        unique_filename = f"{uuid.uuid4()}.{file_extension}"
+        
+        # Визначаємо MIME-тип
+        mime_map = {'jpg': 'image/jpeg', 'jpeg': 'image/jpeg', 'png': 'image/png', 'gif': 'image/gif'}
+        content_type = mime_map.get(file_extension, 'image/jpeg')
+        
+        # Завантажуємо у Storage
+        file_data = uploaded_file.getvalue()
+        public_url = db.upload_file_to_storage(
+            user_id=st.session_state.user_id,
+            file_data=file_data,
+            file_name=unique_filename,
+            folder=folder,
+            content_type=content_type
+        )
+        
+        if public_url:
+            st.success(f"✅ Зображення завантажено у хмарне сховище!")
+            return public_url
+        else:
+            st.error("❌ Не вдалося завантажити зображення")
+            return ""
+            
+    except Exception as e:
+        st.error(f"❌ Помилка завантаження: {e}")
+        return ""
 def fix_image_mime_type(image_data: str) -> str:
     """Виправляє неправильні MIME-типи у data URI"""
     if not image_data or not image_data.startswith('data:image/'):
@@ -1731,7 +1769,12 @@ with tab1:
     if avatar_option == "Завантажити файл":
         uploaded_avatar = st.file_uploader("Оберіть зображення", type=['png', 'jpg', 'jpeg'], key="avatar_upload")
         if uploaded_avatar is not None:
-            avatar_image_data_uri = image_to_data_uri(uploaded_avatar)
+               if avatar_option == "Завантажити файл":
+                uploaded_avatar = st.file_uploader("Оберіть зображення", type=['png', 'jpg', 'jpeg'], key="avatar_upload")
+        if uploaded_avatar is not None:
+            avatar_image_data_uri = upload_image_to_storage(uploaded_avatar, folder='avatars')
+            st.session_state.avatar_image_data_uri = avatar_image_data_uri
+            st.success("✅ Аватар завантажено!")
             st.session_state.avatar_image_data_uri = avatar_image_data_uri
             st.success("✅ Аватар завантажено!")
     else:
@@ -1824,7 +1867,11 @@ with tab1:
     
     uploaded_file = st.file_uploader("Фонове зображення (необов'язково)", type=['png', 'jpg', 'jpeg'], key="bg_upload")
     if uploaded_file is not None:
-        background_image_data_uri = image_to_data_uri(uploaded_file)
+           uploaded_file = st.file_uploader("Фонове зображення (необов'язково)", type=['png', 'jpg', 'jpeg'], key="bg_upload")
+    if uploaded_file is not None:
+        background_image_data_uri = upload_image_to_storage(uploaded_file, folder='backgrounds')
+        st.session_state.background_image_data_uri = background_image_data_uri
+        st.success("✅ Фонове зображення завантажено!")
         st.session_state.background_image_data_uri = background_image_data_uri
         st.success("✅ Фонове зображення завантажено!")
 
@@ -2084,7 +2131,13 @@ with tab2:
                 
                 if st.form_submit_button("➕ Додати фото"):
                     if gallery_option == "Завантажити файл" and uploaded_gallery_img is not None:
-                        st.session_state.gallery_images.append({"src": image_to_data_uri(uploaded_gallery_img), "caption": img_caption})
+                      if st.form_submit_button("➕ Додати фото"):
+                        if gallery_option == "Завантажити файл" and uploaded_gallery_img is not None:
+                         img_url = upload_image_to_storage(uploaded_gallery_img, folder='gallery')
+                        if img_url:
+                         st.session_state.gallery_images.append({"src": img_url, "caption": img_caption})
+                        st.success("✅ Фото додано!")
+                        st.rerun()    
                         st.success("✅ Фото додано!")
                         st.rerun()
                     elif gallery_option == "Вставити посилання (URL)" and img_url:
@@ -2138,7 +2191,9 @@ with tab2:
             prod_image = ""
             if product_img_option == "Завантажити файл":
                 uploaded_prod_img = st.file_uploader("Оберіть зображення товару", type=['png', 'jpg', 'jpeg'], key="product_upload")
-                if uploaded_prod_img is not None: prod_image = image_to_data_uri(uploaded_prod_img)
+            if product_img_option == "Завантажити файл":
+                uploaded_prod_img = st.file_uploader("Оберіть зображення товару", type=['png', 'jpg', 'jpeg'], key="product_upload")
+                if uploaded_prod_img is not None: prod_image = upload_image_to_storage(uploaded_prod_img, folder='products')
             elif product_img_option == "Вставити посилання (URL)":
                 prod_image = st.text_input("URL зображення", placeholder="https://example.com/product.jpg")
             prod_link = st.text_input("Посилання для покупки (необов'язково)", placeholder="https://...")

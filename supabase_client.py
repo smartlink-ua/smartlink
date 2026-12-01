@@ -290,3 +290,41 @@ def activate_pro_trial(user_id: str) -> bool:
     except Exception as e:
         print(f"Помилка активації триалу: {e}")
         return False
+    def upload_file_to_storage(user_id: str, file_data: bytes, file_name: str,
+                           folder: str = 'general', content_type: str = 'image/jpeg') -> str:
+      """
+    Завантажує файл у Supabase Storage (bucket 'user-content')
+    і повертає публічне URL-посилання. У разі помилки повертає ''.
+    """
+    try:
+        # Унікальний шлях: folder/user_id/filename
+        file_path = f"{folder}/{user_id}/{file_name}"
+
+        # Знаходимо клієнт Supabase (універсально для різних назв змінної)
+        client_obj = globals().get('supabase') or globals().get('client') or globals().get('sb')
+        if client_obj is None:
+            print("❌ Не знайдено клієнт Supabase у supabase_client.py")
+            return ""
+
+        client_obj.storage.from_('user-content').upload(
+            path=file_path,
+            file=file_data,
+            file_options={
+                "content-type": content_type,
+                "upsert": "true",
+                "cache-control": "3600"
+            }
+        )
+
+        public_url = client_obj.storage.from_('user-content').get_public_url(file_path)
+
+        # У деяких версіях SDK повертається dict — обробляємо обидва випадки
+        if isinstance(public_url, dict):
+            public_url = public_url.get('publicURL') or public_url.get('public_url', '')
+
+        print(f"✅ Файл завантажено у Storage: {public_url}")
+        return public_url
+
+    except Exception as e:
+        print(f"❌ Помилка завантаження файлу у Storage: {e}")
+        return ""
