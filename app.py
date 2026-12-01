@@ -1850,7 +1850,26 @@ if not st.session_state.user_id:
 # ЯКЩО КОРИСТУВАЧ УВІЙШОВ, ПОКАЗУЄМО ОСНОВНИЙ ІНТЕРФЕЙС
 # ============================================================================
 
-st.title("🚀 SmartLink")
+st.markdown("""
+<div style="text-align: center; margin-bottom: 30px; padding: 20px 0;">
+    <h1 style="
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        font-weight: 800;
+        font-size: 3rem;
+        margin: 0;
+        line-height: 1.2;
+    ">🚀 SmartLink</h1>
+    <p style="
+        color: #666;
+        font-size: 1.1rem;
+        margin-top: 10px;
+        font-weight: 500;
+    ">Створи свій сайт за 5 хвилин</p>
+</div>
+""", unsafe_allow_html=True)
 st.subheader(f"Вітаємо! Ви увійшли як: {st.session_state.user_id[:8]}...")
 
 # Кнопка виходу
