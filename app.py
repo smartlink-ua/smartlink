@@ -1758,7 +1758,7 @@ with tab1:
         progress_items += 1
 
     
-    st.subheader("🖼️ Аватар")
+        st.subheader("🖼️ Аватар")
     avatar_option = st.radio("Як додати аватар?", ["Завантажити файл", "Вставити посилання (URL)"], horizontal=True)
     
     if 'avatar_image_data_uri' not in st.session_state:
@@ -1769,16 +1769,13 @@ with tab1:
     if avatar_option == "Завантажити файл":
         uploaded_avatar = st.file_uploader("Оберіть зображення", type=['png', 'jpg', 'jpeg'], key="avatar_upload")
         if uploaded_avatar is not None:
-               if avatar_option == "Завантажити файл":
-                uploaded_avatar = st.file_uploader("Оберіть зображення", type=['png', 'jpg', 'jpeg'], key="avatar_upload")
-        if uploaded_avatar is not None:
+            # Викликаємо нову функцію завантаження в Storage
             avatar_image_data_uri = upload_image_to_storage(uploaded_avatar, folder='avatars')
             st.session_state.avatar_image_data_uri = avatar_image_data_uri
-            st.success("✅ Аватар завантажено!")
-            st.session_state.avatar_image_data_uri = avatar_image_data_uri
-            st.success("✅ Аватар завантажено!")
+            st.success("✅ Аватар завантажено у хмарне сховище!")
     else:
         saved_avatar = st.session_state.avatar_image_data_uri
+        # Якщо там старий Base64, очищаємо поле, щоб користувач міг вставити URL
         default_url = '' if (saved_avatar and saved_avatar.startswith('data:')) else saved_avatar
         avatar_url = st.text_input("Посилання на аватар", 
                                    value=default_url,
