@@ -1634,6 +1634,9 @@ st.set_page_config(**PAGE_CONFIG)
 # ============================================================================
 # 🎨 КАСТОМНИЙ ДИЗАЙН (UI/UX ОПТИМІЗАЦІЯ)
 # ============================================================================
+# ============================================================================
+# 🎨 ПОВНА UI/UX ОПТИМІЗАЦІЯ (Кнопки + Поля + Анімації + Вкладки)
+# ============================================================================
 st.markdown("""
 <style>
 /* === ПРИХОВУЄМО СТАНДАРТНІ ЕЛЕМЕНТИ STREAMLIT === */
@@ -1654,31 +1657,47 @@ header[data-testid="stHeader"] {
 
 /* === КОНТЕЙНЕР ЗІ ЗМІСТОМ === */
 .block-container {
-    background: rgba(255, 255, 255, 0.95);
+    background: rgba(255, 255, 255, 0.98);
     border-radius: 24px;
     padding: 40px !important;
     margin: 20px auto !important;
     max-width: 1200px !important;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
     backdrop-filter: blur(10px);
+    animation: fadeIn 0.6s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
 /* === ЗАГОЛОВКИ === */
-h1 {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+h1, .stApp h1 {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    -webkit-background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    background-clip: text !important;
+    color: transparent !important;
     font-weight: 800 !important;
-    font-size: 2.5rem !important;
+    font-size: 2.8rem !important;
     margin-bottom: 10px !important;
+    text-shadow: none !important;
+    animation: slideDown 0.5s ease;
 }
+
+@keyframes slideDown {
+    from { opacity: 0; transform: translateY(-30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
 h2, h3 {
     color: #333 !important;
     font-weight: 700 !important;
+    margin-top: 20px !important;
 }
 
-/* === КНОПКИ (Головне покращення!) === */
+/* === КНОПКИ (Варіант А) === */
 .stButton > button {
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
     color: white !important;
@@ -1687,110 +1706,252 @@ h2, h3 {
     border-radius: 50px !important;
     font-weight: 600 !important;
     font-size: 15px !important;
-    transition: all 0.3s ease !important;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
     box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4) !important;
+    position: relative;
+    overflow: hidden;
 }
+
+.stButton > button::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+}
+
 .stButton > button:hover {
-    transform: translateY(-2px) !important;
+    transform: translateY(-3px) scale(1.02) !important;
     box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6) !important;
     filter: brightness(1.1) !important;
 }
+
+.stButton > button:hover::before {
+    width: 300px;
+    height: 300px;
+}
+
 .stButton > button:active {
-    transform: translateY(0) !important;
+    transform: translateY(-1px) scale(1) !important;
 }
 
 /* === КНОПКИ "PRIMARY" (Головна кнопка "Згенерувати сайт") === */
 .stButton > button[kind="primary"] {
     background: linear-gradient(135deg, #00c853 0%, #009624 100%) !important;
     box-shadow: 0 4px 15px rgba(0, 200, 83, 0.4) !important;
-}
-.stButton > button[kind="primary"]:hover {
-    box-shadow: 0 8px 25px rgba(0, 200, 83, 0.6) !important;
+    animation: pulse 2s infinite;
 }
 
-/* === ПОЛЯ ВВОДУ === */
+@keyframes pulse {
+    0%, 100% { box-shadow: 0 4px 15px rgba(0, 200, 83, 0.4); }
+    50% { box-shadow: 0 4px 25px rgba(0, 200, 83, 0.7); }
+}
+
+.stButton > button[kind="primary"]:hover {
+    box-shadow: 0 8px 30px rgba(0, 200, 83, 0.7) !important;
+    animation: none;
+}
+
+/* === ПОЛЯ ВВОДУ (Варіант Б) === */
 .stTextInput > div > div > input,
 .stTextArea > div > div > textarea,
 .stNumberInput > div > div > input,
 .stSelectbox > div > div > div {
     border: 2px solid #e0e0e0 !important;
     border-radius: 12px !important;
-    padding: 10px 15px !important;
-    transition: all 0.3s ease !important;
+    padding: 12px 16px !important;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
     background: white !important;
+    font-size: 15px !important;
 }
+
 .stTextInput > div > div > input:focus,
 .stTextArea > div > div > textarea:focus,
 .stNumberInput > div > div > input:focus {
     border-color: #667eea !important;
-    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1) !important;
+    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1) !important;
     outline: none !important;
+    transform: translateY(-1px);
 }
 
-/* === ВКЛАДКИ (Tabs) === */
-.stTabs [data-baseweb="tab-list"] {
-    gap: 8px !important;
-    background: rgba(102, 126, 234, 0.05) !important;
-    padding: 8px !important;
-    border-radius: 16px !important;
+.stTextInput > div > div > input:hover,
+.stTextArea > div > div > textarea:hover {
+    border-color: #999 !important;
 }
+
+/* === ВКЛАДКИ (Варіант Г) === */
+.stTabs [data-baseweb="tab-list"] {
+    gap: 10px !important;
+    background: rgba(102, 126, 234, 0.05) !important;
+    padding: 10px !important;
+    border-radius: 16px !important;
+    margin-bottom: 20px !important;
+}
+
 .stTabs [data-baseweb="tab"] {
     background: transparent !important;
     border: none !important;
-    padding: 10px 20px !important;
+    padding: 12px 24px !important;
     border-radius: 12px !important;
     color: #666 !important;
     font-weight: 600 !important;
-    transition: all 0.3s ease !important;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    position: relative;
 }
+
+.stTabs [data-baseweb="tab"]:hover {
+    background: rgba(102, 126, 234, 0.1) !important;
+    color: #667eea !important;
+}
+
 .stTabs [aria-selected="true"] {
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
     color: white !important;
-    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3) !important;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4) !important;
+    transform: translateY(-2px);
 }
 
 /* === EXPANDER (Розкривні блоки) === */
 .streamlit-expanderHeader {
     background: rgba(102, 126, 234, 0.05) !important;
     border-radius: 12px !important;
-    padding: 15px 20px !important;
+    padding: 16px 20px !important;
     font-weight: 600 !important;
-    border: 1px solid rgba(102, 126, 234, 0.1) !important;
-    transition: all 0.3s ease !important;
+    border: 2px solid rgba(102, 126, 234, 0.1) !important;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    margin-bottom: 10px !important;
 }
+
 .streamlit-expanderHeader:hover {
     background: rgba(102, 126, 234, 0.1) !important;
     border-color: #667eea !important;
+    transform: translateX(5px);
+}
+
+.streamlit-expanderContent {
+    animation: slideDown 0.3s ease;
 }
 
 /* === ПОВІДОМЛЕННЯ (Success, Error, Info) === */
 .stAlert {
     border-radius: 12px !important;
     border: none !important;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05) !important;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08) !important;
+    padding: 16px 20px !important;
+    animation: slideIn 0.4s ease;
+}
+
+@keyframes slideIn {
+    from { opacity: 0; transform: translateX(-20px); }
+    to { opacity: 1; transform: translateX(0); }
 }
 
 /* === ПРОГРЕС-БАР === */
 .stProgress > div > div > div > div {
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
     border-radius: 10px !important;
+    transition: width 0.5s ease;
 }
 
 /* === КОЛОНКИ === */
 [data-testid="column"] {
-    padding: 10px !important;
+    padding: 12px !important;
+    transition: transform 0.3s ease;
+}
+
+[data-testid="column"]:hover {
+    transform: translateY(-2px);
 }
 
 /* === RADIO BUTTONS === */
 .stRadio > div {
     background: rgba(102, 126, 234, 0.03) !important;
-    padding: 10px !important;
+    padding: 12px !important;
     border-radius: 12px !important;
+    transition: all 0.3s ease;
+}
+
+.stRadio > div:hover {
+    background: rgba(102, 126, 234, 0.08) !important;
 }
 
 /* === ЧЕКБОКСИ === */
 .stCheckbox > label {
     font-weight: 500 !important;
+    transition: color 0.3s ease;
+}
+
+.stCheckbox > label:hover {
+    color: #667eea !important;
+}
+
+/* === СЕПАРАТОРИ === */
+hr {
+    border: none !important;
+    height: 2px !important;
+    background: linear-gradient(90deg, transparent 0%, #667eea 50%, transparent 100%) !important;
+    margin: 30px 0 !important;
+}
+
+/* === ФАЙЛОВІ ЗАВАНТАЖУВАЧІ === */
+.stFileUploader {
+    background: rgba(102, 126, 234, 0.05) !important;
+    border: 2px dashed #667eea !important;
+    border-radius: 12px !important;
+    padding: 20px !important;
+    transition: all 0.3s ease;
+}
+
+.stFileUploader:hover {
+    background: rgba(102, 126, 234, 0.1) !important;
+    border-color: #764ba2 !important;
+}
+
+/* === COLOR PICKER === */
+.stColorPicker > div > div {
+    border-radius: 12px !important;
+    overflow: hidden !important;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1) !important;
+}
+
+/* === АНІМАЦІЯ ДЛЯ КАРТОК (Варіант В) === */
+[data-testid="stVerticalBlock"] {
+    animation: fadeInUp 0.5s ease;
+}
+
+@keyframes fadeInUp {
+    from { 
+        opacity: 0; 
+        transform: translateY(20px); 
+    }
+    to { 
+        opacity: 1; 
+        transform: translateY(0); 
+    }
+}
+
+/* === СКРОЛБАР === */
+::-webkit-scrollbar {
+    width: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #764ba2;
 }
 </style>
 """, unsafe_allow_html=True)
