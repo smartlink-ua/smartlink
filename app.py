@@ -947,8 +947,8 @@ onclick="handleLinkClick(event, this)" aria-label="{link['title']}">
         generate_countdown_block(countdown_date, countdown_title) + \
         generate_contact_form_block(contact_title, contact_info, contact_email, name) + generate_custom_html_block(custom_html)
     
-    showcase_html = ""  # Тимчасово вимикаємо showcase
-
+    showcase_html = generate_showcase_block(showcase_items, theme_color, theme_styles)
+    
     return f"""<!DOCTYPE html>
 <html lang="uk">
 <head>
@@ -985,7 +985,7 @@ window.SUPABASE_URL = '{supabase_url}';
 window.SUPABASE_ANON_KEY = '{supabase_anon_key}';
 window.PROFILE_ID = '{profile_id}';
 </script>
-<script src="https://cdn.jsdelivr.net/npm/build/heatmap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/heatmap.js@2.0.5/build/heatmap.min.js"></script>
 <style>
 * {{ margin: 0; padding: 0; box-sizing: border-box; }}
 body {{ font-family: '{font_choice}', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; {background_css} min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px; position: relative; transition: background 0.3s ease; overflow-x: hidden; }}
@@ -1464,7 +1464,6 @@ document.getElementById('seconds').textContent = String(Math.floor((distance % (
 }}
 if (document.getElementById('countdown')) {{ updateCountdown(); setInterval(updateCountdown, 1000); }}
 
-// ✅ ЗМІНА 3: Додано JavaScript для скролінгу колесом мишки
 document.addEventListener('DOMContentLoaded', function() {{
     const carousels = document.querySelectorAll('.showcase-carousel');
     carousels.forEach(carousel => {{
