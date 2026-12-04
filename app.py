@@ -110,7 +110,6 @@ def svg_to_data_uri(svg: str) -> str:
     return f"data:image/svg+xml;base64,{base64.b64encode(encoded.encode()).decode()}"
 
 def image_to_data_uri(uploaded_file) -> Optional[str]:
-    """Конвертує завантажений файл в data URI з правильною нормалізацією MIME-типу"""
     if uploaded_file is None:
         return None
     encoded = base64.b64encode(uploaded_file.getvalue()).decode()
@@ -122,7 +121,6 @@ def image_to_data_uri(uploaded_file) -> Optional[str]:
     return f"data:image/{mime_type};base64,{encoded}"
 
 def upload_image_to_storage(uploaded_file, folder: str = 'general') -> str:
-    """Завантажує зображення у Supabase Storage і повертає URL."""
     if uploaded_file is None:
         return ""
     try:
@@ -150,7 +148,6 @@ def upload_image_to_storage(uploaded_file, folder: str = 'general') -> str:
         return ""
 
 def fix_image_mime_type(image_data: str) -> str:
-    """Виправляє неправильні MIME-типи у data URI"""
     if not image_data or not image_data.startswith('data:image/'):
         return image_data
     image_data = image_data.replace('data:image/jpg;', 'data:image/jpeg;')
@@ -193,7 +190,6 @@ def get_theme_styles(theme: str, color: str) -> Dict:
     return styles
 
 def get_user_plan_status(user_id: str) -> Dict[str, Any]:
-    """Визначає статус користувача згідно з новими правилами."""
     try:
         profile = db.load_profile(user_id)
         if not profile:
@@ -231,7 +227,6 @@ def get_user_plan_status(user_id: str) -> Dict[str, Any]:
 # ЕКСПОРТ / ІМПОРТ КОНФІГУРАЦІЇ
 # ============================================================================
 def save_config_to_supabase(user_id: str):
-    """Зберігає ВСЮ конфігурацію користувача в Supabase."""
     try:
         full_config_json = export_config()
         st.info("🔍 **ПЕРЕВІРКА ДАНИХ ПЕРЕД ЗБЕРЕЖЕННЯМ:**")
@@ -279,7 +274,6 @@ def save_config_to_supabase(user_id: str):
         return False
 
 def load_config_from_supabase(user_id: str):
-    """Завантажує ВСЮ конфігурацію користувача з Supabase."""
     print(f"🟢 ПОЧАТОК: Спроба завантажити дані для user_id: {user_id}")
     try:
         profile = db.load_profile(user_id)
@@ -320,13 +314,13 @@ def load_config_from_supabase(user_id: str):
                 st.session_state['contact_info'] = config.get('contact_info', '')
                 st.session_state['contact_email'] = config.get('contact_email', '')
                 st.session_state['products'] = config.get('products', [])
-                st.session_state['showcase_items'] = config.get('showcase_items', [])  # <-- ДОДАНО
+                st.session_state['showcase_items'] = config.get('showcase_items', [])
                 print("✅ Блоки з site_config успішно завантажено!")
             except Exception as e:
                 print(f"❌ ПОМИЛКА читання site_config: {e}. Пропускаємо блоки.")
         else:
             print("🟡 site_config відсутній, використовуємо значення за замовчуванням.")
-            for key in ['faq_items', 'features', 'gallery_images', 'products', 'showcase_items']:  # <-- ДОДАНО showcase_items
+            for key in ['faq_items', 'features', 'gallery_images', 'products', 'showcase_items']:
                 if key not in st.session_state:
                     st.session_state[key] = []
         print("🟡 Завантажуємо посилання...")
@@ -377,7 +371,7 @@ def export_config():
         'contact_info': st.session_state.get('contact_info', ''),
         'contact_email': st.session_state.get('contact_email', ''),
         'products': safe_products,
-        'showcase_items': st.session_state.get('showcase_items', [])  # <-- ДОДАНО
+        'showcase_items': st.session_state.get('showcase_items', [])
     }
     return json.dumps(config, ensure_ascii=False, indent=2)
 
@@ -407,7 +401,7 @@ def import_config(json_string):
         st.session_state.contact_info = config.get('contact_info', '')
         st.session_state.contact_email = config.get('contact_email', '')
         st.session_state.products = config.get('products', [])
-        st.session_state.showcase_items = config.get('showcase_items', [])  # <-- ДОДАНО
+        st.session_state.showcase_items = config.get('showcase_items', [])
         save_config_to_supabase(st.session_state.user_id)
         return True
     except Exception as e:
@@ -491,7 +485,6 @@ def generate_gallery_block(images: List[Dict]) -> str:
 </div>"""
 
 def generate_showcase_block(showcase_items: List[Dict], theme_color: str, theme_styles: Dict) -> str:
-    """Генерує горизонтальну карусель можливостей"""
     if not showcase_items or len(showcase_items) == 0:
         return ""
     cards_html = ""
@@ -646,7 +639,6 @@ btn.disabled = false;
 """
 
 def generate_products_block(products: List[Dict], theme_color: str) -> str:
-    """Генерує каталог товарів з кошиком"""
     if not products: return ""
     items_html = ""
     for idx, prod in enumerate(products):
@@ -948,12 +940,16 @@ onclick="handleLinkClick(event, this)" aria-label="{link['title']}">
 <span class="lock-icon" aria-hidden="true">{'🔒' if link.get('is_paid') else ''}</span>
 {link['title']}{'<span class="price-badge">$' + str(link.get('price', 0)) + '</span>' if link.get('is_paid') else ''}
 </a>""" for link in links])
+    
+    # ✅ ЗМІНА 1: Showcase тепер генерується окремо, а не в extra_blocks
     extra_blocks = generate_gif_block(gif_url, gif_caption) + generate_quote_block(quote_text, quote_author) + \
         generate_features_block(features) + generate_gallery_block(gallery_images) + \
         generate_products_block(products, theme_color) + generate_faq_block(faq_items) + \
         generate_countdown_block(countdown_date, countdown_title) + \
-        generate_contact_form_block(contact_title, contact_info, contact_email, name) + generate_custom_html_block(custom_html) + \
-        generate_showcase_block(showcase_items, theme_color, theme_styles)  # <-- ДОДАНО
+        generate_contact_form_block(contact_title, contact_info, contact_email, name) + generate_custom_html_block(custom_html)
+    
+    showcase_html = generate_showcase_block(showcase_items, theme_color, theme_styles)
+
     return f"""<!DOCTYPE html>
 <html lang="uk">
 <head>
@@ -1271,13 +1267,7 @@ margin-top: 10px;
 <body data-dark-mode="{str(dark_mode).lower()}">
 <div id="heatmap-container"></div>
 <button class="theme-toggle" id="themeToggle" onclick="toggleDarkMode()" aria-label="Перемкнути тему">🌙</button>
-<div class="container">
-<div class="avatar">{avatar_html}</div>
-<h1>{name}</h1>
-<p class="bio">{bio}</p>
-<div class="links" id="linksContainer">{links_html}</div>
-{extra_blocks}
-</div>
+
 <a href="https://share.streamlit.io/user/smartlink-ua" target="_blank" class="smartlink-badge">
 🚀 SmartLink
 </a>
@@ -1474,6 +1464,19 @@ document.getElementById('minutes').textContent = String(Math.floor((distance % (
 document.getElementById('seconds').textContent = String(Math.floor((distance % (1000 * 60)) / 1000)).padStart(2, '0');
 }}
 if (document.getElementById('countdown')) {{ updateCountdown(); setInterval(updateCountdown, 1000); }}
+
+// ✅ ЗМІНА 3: Додано JavaScript для скролінгу колесом мишки
+document.addEventListener('DOMContentLoaded', function() {{
+    const carousels = document.querySelectorAll('.showcase-carousel');
+    carousels.forEach(carousel => {{
+        carousel.addEventListener('wheel', function(e) {{
+            if (e.deltaY !== 0) {{
+                e.preventDefault();
+                carousel.scrollLeft += e.deltaY;
+            }}
+        }}, {{ passive: false }});
+    }});
+}});
 </script>
 </body>
 </html>"""
@@ -1545,7 +1548,7 @@ if public_user_id:
         supabase_url=os.getenv('SUPABASE_URL', 'https://nwuijdpamsijypmviwra.supabase.co'),
         supabase_anon_key=os.getenv('SUPABASE_KEY', ''),
         profile_id=str(public_user_id),
-        showcase_items=config.get('showcase_items', [])  # <-- ДОДАНО
+        showcase_items=config.get('showcase_items', [])
     )
     st.markdown(
         """
@@ -2153,7 +2156,7 @@ with tab1:
                     supabase_url=os.getenv('SUPABASE_URL', 'https://nwuijdpamsijypmviwra.supabase.co'),
                     supabase_anon_key=os.getenv('SUPABASE_KEY', ''),
                     profile_id=str(st.session_state.user_id),
-                    showcase_items=st.session_state.get('showcase_items', [])  # <-- ДОДАНО
+                    showcase_items=st.session_state.get('showcase_items', [])
                 )
                 public_url = f"https://smartlinks.streamlit.app/?user={st.session_state.user_id}"
                 st.balloons()
@@ -2212,7 +2215,7 @@ with tab1:
 with tab2:
     st.header("🧩 Додаткові блоки")
     st.info("💡 Додайте додаткові блоки до вашого сайту")
-    for key, default in [('faq_items', []), ('countdown_date', ''), ('countdown_title', 'До події залишилось'), ('custom_html', ''), ('gif_url', ''), ('gif_caption', ''), ('quote_text', ''), ('quote_author', ''), ('features', []), ('gallery_images', []), ('contact_title', ''), ('contact_info', ''), ('products', []), ('showcase_items', [])]:  # <-- ДОДАНО showcase_items
+    for key, default in [('faq_items', []), ('countdown_date', ''), ('countdown_title', 'До події залишилось'), ('custom_html', ''), ('gif_url', ''), ('gif_caption', ''), ('quote_text', ''), ('quote_author', ''), ('features', []), ('gallery_images', []), ('contact_title', ''), ('contact_info', ''), ('products', []), ('showcase_items', [])]:
         if key not in st.session_state: st.session_state[key] = default
     with st.expander("❓ FAQ (Часті питання)"):
         with st.form(key='faq_form'):
