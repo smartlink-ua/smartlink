@@ -1040,7 +1040,7 @@ body.dark-mode .product-card {{ background: rgba(255,255,255,0.05); }}
 .cart-total {{ text-align: right; font-size: 18px; padding: 15px; border-top: 2px solid #333; margin-top: 10px; }}
 /* ===== SHOWCASE CAROUSEL ===== */
 .showcase-section {{ margin-top: 30px; }}
-.showcase-carousel {{ display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 16px; padding: 10px 4px 20px; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }}
+.showcase-carousel {{ display: flex; overflow-x: scroll; gap: 16px; padding: 10px 4px 20px; -webkit-overflow-scrolling: touch; scrollbar-width: thin; scroll-behavior: smooth; }}
 .showcase-carousel::-webkit-scrollbar {{ height: 6px; }}
 .showcase-carousel::-webkit-scrollbar-thumb {{ background: {theme_color}; border-radius: 10px; }}
 .showcase-card {{ flex: 0 0 260px; scroll-snap-align: center; border-radius: 16px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,0.1); transition: transform 0.3s ease; background: white; }}
@@ -1239,10 +1239,8 @@ document.addEventListener('DOMContentLoaded', function() {{
     const carousels = document.querySelectorAll('.showcase-carousel');
     carousels.forEach(carousel => {{
         carousel.addEventListener('wheel', function(e) {{
-            if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {{
-                carousel.scrollLeft += e.deltaY;
-                e.preventDefault();
-            }}
+            e.preventDefault();
+            carousel.scrollLeft += e.deltaY;
         }}, {{ passive: false }});
     }});
 }});
