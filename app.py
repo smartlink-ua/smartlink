@@ -138,7 +138,7 @@ def upload_image_to_storage(uploaded_file, folder: str = 'general') -> str:
             content_type=content_type
         )
         if public_url:
-            st.success(f"✅ Зображення завантажено у хмарне сховище!")
+            st.success("✅ Зображення завантажено у хмарне сховище!")
             return public_url
         else:
             st.error("❌ Не вдалося завантажити зображення")
@@ -229,24 +229,8 @@ def get_user_plan_status(user_id: str) -> Dict[str, Any]:
 def save_config_to_supabase(user_id: str):
     try:
         full_config_json = export_config()
-        st.info("🔍 **ПЕРЕВІРКА ДАНИХ ПЕРЕД ЗБЕРЕЖЕННЯМ:**")
-        col1, col2, col3 = st.columns(3)
-        with col1:
-            gif_url = st.session_state.get('gif_url', '')
-            st.write(f"**GIF:** {'✅ Є' if gif_url else '❌ Немає'}")
-        with col2:
-            gallery = st.session_state.get('gallery_images', [])
-            st.write(f"**Галерея:** {'✅ ' + str(len(gallery)) + ' фото' if gallery else '❌ Немає'}")
-        with col3:
-            products = st.session_state.get('products', [])
-            st.write(f"**Товари:** {'✅ ' + str(len(products)) + ' шт' if products else '❌ Немає'}")
         import json
-        config_dict = json.loads(full_config_json)
-        st.write(f"📦 **Розмір JSON:** {len(full_config_json)} символів")
         full_config_dict = json.loads(full_config_json)
-        print(f"🔍 ДІАГНОСТИКА save_config_to_supabase:")
-        print(f"  - contact_email в session_state: '{st.session_state.get('contact_email', 'ПУСТО')}'")
-        print(f"  - contact_email в full_config_dict: '{full_config_dict.get('contact_email', 'НЕМАЄ В СЛОВНИКУ')}'")
         profile_data = {
             'name': st.session_state.get('name_value', ''),
             'bio': st.session_state.get('bio_value', ''),
@@ -280,7 +264,6 @@ def load_config_from_supabase(user_id: str):
         if not profile:
             print("🟡 УВАГА: Профіль не знайдено в базі даних!")
             return False
-        print("✅ Профіль знайдено. Завантажуємо основні поля...")
         st.session_state['name_value'] = profile.get('name', '')
         st.session_state['bio_value'] = profile.get('bio', '')
         st.session_state['telegram_chat_id_value'] = profile.get('telegram_chat_id', '')
@@ -294,12 +277,10 @@ def load_config_from_supabase(user_id: str):
         if profile.get('site_config'):
             try:
                 import json
-                print("🟡 Обробка site_config...")
                 if isinstance(profile['site_config'], str):
                     config = json.loads(profile['site_config'])
                 else:
                     config = profile['site_config']
-                print(f"🔍 Розмір site_config: {len(str(config))} символів")
                 st.session_state['faq_items'] = config.get('faq_items', [])
                 st.session_state['countdown_date'] = config.get('countdown_date', '')
                 st.session_state['countdown_title'] = config.get('countdown_title', 'До події залишилось')
@@ -319,14 +300,11 @@ def load_config_from_supabase(user_id: str):
             except Exception as e:
                 print(f"❌ ПОМИЛКА читання site_config: {e}. Пропускаємо блоки.")
         else:
-            print("🟡 site_config відсутній, використовуємо значення за замовчуванням.")
             for key in ['faq_items', 'features', 'gallery_images', 'products', 'showcase_items']:
                 if key not in st.session_state:
                     st.session_state[key] = []
-        print("🟡 Завантажуємо посилання...")
         links = db.load_links(user_id)
         st.session_state.links_list = links if links else []
-        print(f"✅ Завантажено {len(st.session_state.links_list)} посилань.")
         print("🟢 ЗАВЕРШЕНО: Дані успішно завантажено в session_state!")
         return True
     except Exception as e:
@@ -493,93 +471,20 @@ def generate_showcase_block(showcase_items: List[Dict], theme_color: str, theme_
             continue
         img_html = f'<img src="{item.get("image", "")}" alt="{item.get("title", "")}" loading="lazy">' if item.get('image') else '<div class="showcase-placeholder">📷</div>'
         cards_html += f"""
-        <div class="showcase-card">
-            {img_html}
-            <div class="showcase-caption">
-                <h3>{item.get('title', '')}</h3>
-                <p>{item.get('description', '')}</p>
-            </div>
-        </div>
-        """
+<div class="showcase-card">
+{img_html}
+<div class="showcase-caption">
+<h3>{item.get('title', '')}</h3>
+<p>{item.get('description', '')}</p>
+</div>
+</div>"""
     if not cards_html:
         return ""
     return f"""
-    <section class="showcase-section">
-        <h2 class="block-title">✨ Що ви можете тут</h2>
-        <div class="showcase-carousel">
-            {cards_html}
-        </div>
-    </section>
-    <style>
-    .showcase-section {{
-        padding: 40px 20px;
-        text-align: center;
-        margin: 20px 0;
-    }}
-    .showcase-section .block-title {{
-        font-size: 24px;
-        font-weight: 700;
-        margin-bottom: 24px;
-        color: {theme_styles['text']};
-    }}
-    .showcase-carousel {{
-        display: flex;
-        overflow-x: auto;
-        scroll-snap-type: x mandatory;
-        gap: 16px;
-        padding: 10px 20px 20px;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: thin;
-    }}
-    .showcase-carousel::-webkit-scrollbar {{
-        height: 6px;
-    }}
-    .showcase-carousel::-webkit-scrollbar-thumb {{
-        background: {theme_color};
-        border-radius: 10px;
-    }}
-    .showcase-card {{
-        flex: 0 0 260px;
-        scroll-snap-align: center;
-        border-radius: 16px;
-        overflow: hidden;
-        box-shadow: 0 6px 20px rgba(0,0,0,0.1);
-        transition: transform 0.3s ease;
-        background: white;
-    }}
-    .showcase-card:hover {{
-        transform: translateY(-6px);
-    }}
-    .showcase-card img {{
-        width: 100%;
-        height: 160px;
-        object-fit: cover;
-    }}
-    .showcase-placeholder {{
-        width: 100%;
-        height: 160px;
-        background: linear-gradient(135deg, {theme_color}, #ec4899);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 48px;
-    }}
-    .showcase-caption {{
-        padding: 14px;
-    }}
-    .showcase-caption h3 {{
-        font-size: 16px;
-        font-weight: 700;
-        margin-bottom: 6px;
-        color: {theme_styles['text']};
-    }}
-    .showcase-caption p {{
-        font-size: 13px;
-        color: #666;
-        margin: 0;
-    }}
-    </style>
-    """
+<div class="showcase-section">
+<h2 class="block-title">✨ Що ви можете тут</h2>
+<div class="showcase-carousel">{cards_html}</div>
+</div>"""
 
 def generate_contact_form_block(form_title: str, recipient_info: str, recipient_email: str, site_name: str) -> str:
     if not form_title: return ""
@@ -840,7 +745,6 @@ comment: getVal('comment'),
 items_json: safeItems,
 total_amount: total
 }};
-console.log('📦 Дані замовлення:', JSON.stringify(orderData, null, 2));
 if (!window.SUPABASE_URL || !window.PROFILE_ID) {{
 alert('Помилка: Дані для підключення до бази не завантажені.');
 return;
@@ -862,7 +766,6 @@ p_order_data: orderData
 }})
 }})
 .then(function(response) {{
-console.log('📥 Статус відповіді:', response.status);
 if (!response.ok) {{
 return response.text().then(function(text) {{
 throw new Error("Supabase помилка " + response.status + ": " + text);
@@ -871,7 +774,6 @@ throw new Error("Supabase помилка " + response.status + ": " + text);
 return response.json();
 }})
 .then(function(data) {{
-console.log('📥 Успішна відповідь:', data);
 if (data.success) {{
 form.style.display = 'none';
 document.getElementById('orderSuccess').style.display = 'block';
@@ -892,7 +794,6 @@ submitBtn.disabled = false;
 }}
 }})
 .catch(function(error) {{
-console.error('❌ КРИТИЧНА ПОМИЛКА:', error.message);
 alert('Помилка: ' + error.message);
 submitBtn.innerHTML = originalBtnText;
 submitBtn.disabled = false;
@@ -940,15 +841,12 @@ onclick="handleLinkClick(event, this)" aria-label="{link['title']}">
 <span class="lock-icon" aria-hidden="true">{'🔒' if link.get('is_paid') else ''}</span>
 {link['title']}{'<span class="price-badge">$' + str(link.get('price', 0)) + '</span>' if link.get('is_paid') else ''}
 </a>""" for link in links])
-    
     extra_blocks = generate_gif_block(gif_url, gif_caption) + generate_quote_block(quote_text, quote_author) + \
         generate_features_block(features) + generate_gallery_block(gallery_images) + \
         generate_products_block(products, theme_color) + generate_faq_block(faq_items) + \
         generate_countdown_block(countdown_date, countdown_title) + \
-        generate_contact_form_block(contact_title, contact_info, contact_email, name) + generate_custom_html_block(custom_html)
-    
-    showcase_html = generate_showcase_block(showcase_items, theme_color, theme_styles)
-    
+        generate_contact_form_block(contact_title, contact_info, contact_email, name) + generate_custom_html_block(custom_html) + \
+        generate_showcase_block(showcase_items, theme_color, theme_styles)
     return f"""<!DOCTYPE html>
 <html lang="uk">
 <head>
@@ -985,7 +883,7 @@ window.SUPABASE_URL = '{supabase_url}';
 window.SUPABASE_ANON_KEY = '{supabase_anon_key}';
 window.PROFILE_ID = '{profile_id}';
 </script>
-<script src="https://cdn.jsdelivr.net/npm/heatmap.js@2.0.5/build/heatmap.min.js"></script>
+<script src="https://unpkg.com/heatmap.js@2.0.5/scripts/heatmap.min.js"></script>
 <style>
 * {{ margin: 0; padding: 0; box-sizing: border-box; }}
 body {{ font-family: '{font_choice}', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; {background_css} min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px; position: relative; transition: background 0.3s ease; overflow-x: hidden; }}
@@ -1005,15 +903,10 @@ h1 {{ color: {theme_styles['text']}; margin-bottom: 10px; font-size: 28px; anima
 .link.paid.unlocked {{ background: linear-gradient(135deg, #00c853 0%, #009624 100%); }}
 .price-badge {{ background: rgba(0,0,0,0.3); padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; }}
 .lock-icon {{ font-size: 18px; }}
-.link.sortable-ghost {{ opacity: 0.4; }} .link.sortable-chosen {{ transform: scale(1.05); }}
 .drag-handle {{ position: absolute; left: 15px; top: 50%; transform: translateY(-50%); cursor: move; opacity: 0.6; }}
 .modal {{ display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 10002; justify-content: center; align-items: center; }}
 .modal.show {{ display: flex; align-items: center; justify-content: center; padding: 20px; }}
-.modal-content {{
-background: white; border-radius: 20px; padding: 30px; max-width: 400px; width: 100%;
-text-align: center; animation: modalSlide 0.3s ease;
-max-height: 90vh; overflow-y: auto; position: relative;
-}}
+.modal-content {{ background: white; border-radius: 20px; padding: 30px; max-width: 400px; width: 100%; text-align: center; animation: modalSlide 0.3s ease; max-height: 90vh; overflow-y: auto; position: relative; }}
 @keyframes modalSlide {{ from {{ transform: translateY(-50px); opacity: 0; }} to {{ transform: translateY(0); opacity: 1; }} }}
 .modal-icon {{ font-size: 64px; margin-bottom: 20px; }} .modal-title {{ font-size: 24px; color: #333; margin-bottom: 10px; }}
 .modal-price {{ font-size: 36px; font-weight: 700; color: {theme_color}; margin: 20px 0; }}
@@ -1023,16 +916,13 @@ max-height: 90vh; overflow-y: auto; position: relative;
 .btn-pay:hover {{ transform: scale(1.05); }}
 .btn-cancel {{ background: #f0f0f0; color: #666; border: none; padding: 12px 30px; border-radius: 50px; cursor: pointer; font-size: 14px; }}
 .payment-methods {{ display: flex; justify-content: center; gap: 15px; margin: 20px 0; font-size: 24px; }}
-.edit-mode-toggle {{ position: fixed; bottom: 20px; left: 20px; background: {theme_color}; color: white; border: none; padding: 10px 20px; border-radius: 25px; cursor: pointer; z-index: 10000; font-size: 14px; }}
-.edit-mode-active {{ background: #ff6b6b; }}
 .pwa-banner {{ position: fixed; bottom: 80px; left: 20px; right: 20px; background: white; padding: 15px 20px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); display: none; align-items: center; gap: 15px; z-index: 10001; max-width: 400px; margin: 0 auto; }}
 .pwa-banner.show {{ display: flex; }} .pwa-banner-icon {{ width: 50px; height: 50px; border-radius: 10px; }}
 .pwa-banner-text {{ flex: 1; font-size: 14px; }} .pwa-banner-text strong {{ display: block; margin-bottom: 3px; }}
 .pwa-banner-btn {{ background: {theme_color}; color: white; border: none; padding: 8px 16px; border-radius: 20px; cursor: pointer; }}
 .pwa-banner-close {{ background: none; border: none; font-size: 20px; cursor: pointer; color: #999; }}
-#heatmap-container {{ position: fixed; top: 0; left: 0; right: 0; bottom: 0; width: auto; height: auto; pointer-events: none; z-index: 9999; transform: scale(0); opacity: 0; transition: transform 0.3s, opacity 0.3s; will-change: transform, opacity; }}
+#heatmap-container {{ position: fixed; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; z-index: 9999; transform: scale(0); opacity: 0; transition: transform 0.3s, opacity 0.3s; }}
 #heatmap-container.active {{ transform: scale(1); opacity: 1; }}
-.heatmap-toggle {{ position: fixed; bottom: 70px; left: 20px; background: #333; color: white; border: none; padding: 10px 20px; border-radius: 25px; cursor: pointer; z-index: 10000; font-size: 14px; }}
 .stats-panel {{ position: fixed; top: 20px; right: 20px; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 5px 20px rgba(0,0,0,0.2); z-index: 10000; display: none; max-width: 350px; }}
 .stats-panel.show {{ display: block; }} .stats-panel h3 {{ margin-bottom: 15px; color: #333; }}
 .stats-filters {{ display: flex; gap: 5px; margin-bottom: 15px; flex-wrap: wrap; }}
@@ -1045,7 +935,6 @@ max-height: 90vh; overflow-y: auto; position: relative;
 body.dark-mode {{ background: #0f0f0f !important; }}
 body.dark-mode .container {{ background: #1e1e1e !important; box-shadow: 0 10px 40px rgba(0,0,0,0.8) !important; }}
 body.dark-mode h1, body.dark-mode .bio {{ color: #ffffff !important; }}
-body.dark-mode .bio {{ opacity: 0.85 !important; }}
 body.dark-mode .modal-content {{ background: #1e1e1e !important; }}
 body.dark-mode .modal-title {{ color: #ffffff !important; }}
 body.dark-mode .modal-description {{ color: #cccccc !important; }}
@@ -1054,9 +943,7 @@ body.dark-mode .stats-panel {{ background: #1e1e1e !important; color: #ffffff !i
 body.dark-mode .stats-panel h3 {{ color: #ffffff !important; }}
 body.dark-mode .stat-item {{ border-bottom-color: #333 !important; color: #ffffff !important; }}
 body.dark-mode .pwa-banner {{ background: #1e1e1e !important; color: #ffffff !important; }}
-body.dark-mode .pwa-banner-text strong {{ color: #ffffff !important; }}
 body.dark-mode .filter-btn {{ background: #2d2d2d; color: #fff; border-color: #444; }}
-body.dark-mode .filter-btn:hover {{ background: #3d3d3d; }}
 body.dark-mode .filter-btn.active {{ background: {theme_color}; border-color: {theme_color}; }}
 .faq-section {{ margin-top: 30px; text-align: left; }}
 .block-title {{ color: {theme_styles['text']}; font-size: 22px; margin-bottom: 20px; text-align: center; }}
@@ -1129,138 +1016,41 @@ body.dark-mode .product-card {{ background: rgba(255,255,255,0.05); }}
 .product-desc {{ color: {theme_styles['text']}; opacity: 0.7; font-size: 12px; margin-bottom: 10px; min-height: 30px; }}
 .product-price {{ color: {theme_color}; font-size: 20px; font-weight: 700; margin-bottom: 10px; }}
 .product-btn {{ background: {theme_color}; color: white; border: none; padding: 8px 16px; border-radius: 20px; cursor: pointer; font-size: 13px; font-weight: 600; width: 100%; }}
-.cart-icon {{
-position: fixed;
-bottom: 20px;
-right: 20px;
-background: {theme_color};
-color: white;
-width: 60px;
-height: 60px;
-border-radius: 50%;
-display: flex;
-align-items: center;
-justify-content: center;
-font-size: 28px;
-cursor: pointer;
-box-shadow: 0 5px 20px rgba(0,0,0,0.3);
-z-index: 10000;
-transition: transform 0.2s;
-}}
+.cart-icon {{ position: fixed; bottom: 20px; right: 20px; background: {theme_color}; color: white; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px; cursor: pointer; box-shadow: 0 5px 20px rgba(0,0,0,0.3); z-index: 10000; transition: transform 0.2s; }}
 .cart-icon:hover {{ transform: scale(1.1); }}
-.cart-count {{
-position: absolute;
-top: -5px;
-right: -5px;
-background: #ff6b6b;
-color: white;
-width: 24px;
-height: 24px;
-border-radius: 50%;
-font-size: 14px;
-font-weight: 700;
-display: flex;
-align-items: center;
-justify-content: center;
-}}
-.product-image-modal-content {{
-background: transparent !important;
-box-shadow: none !important;
-max-width: 90vw;
-padding: 20px;
-}}
-.product-image-modal-content img {{
-max-width: 100%;
-max-height: 80vh;
-border-radius: 10px;
-box-shadow: 0 10px 40px rgba(0,0,0,0.5);
-}}
-.cart-modal-content {{
-max-width: 500px;
-max-height: 80vh;
-overflow-y: auto;
-}}
-.cart-items {{
-margin: 20px 0;
-text-align: left;
-}}
-.cart-empty {{
-text-align: center;
-color: #999;
-padding: 20px;
-}}
-.cart-item {{
-display: flex;
-justify-content: space-between;
-align-items: center;
-padding: 15px;
-border-bottom: 1px solid #eee;
-}}
-.cart-item-info {{
-flex: 1;
-}}
-.cart-item-price {{
-color: #666;
-font-size: 14px;
-margin-top: 5px;
-}}
-.cart-item-controls {{
-display: flex;
-align-items: center;
-gap: 10px;
-}}
-.cart-item-controls button {{
-background: #f0f0f0;
-border: none;
-width: 30px;
-height: 30px;
-border-radius: 50%;
-cursor: pointer;
-font-size: 16px;
-font-weight: 700;
-}}
-.cart-item-controls button:hover {{
-background: #e0e0e0;
-}}
-.cart-item-controls .remove-btn {{
-background: #ff6b6b;
-color: white;
-}}
-.checkout-modal-content {{
-max-width: 500px;
-max-height: 90vh;
-overflow-y: auto;
-}}
-.form-group {{
-margin-bottom: 15px;
-text-align: left;
-}}
-.form-group label {{
-display: block;
-margin-bottom: 5px;
-font-weight: 600;
-color: #333;
-}}
-.form-group .form-input {{
-width: 100%;
-padding: 10px;
-border: 1px solid #ddd;
-border-radius: 8px;
-font-size: 14px;
-}}
-.form-group .form-textarea {{
-min-height: 80px;
-resize: vertical;
-}}
-.cart-total {{
-text-align: right;
-font-size: 18px;
-padding: 15px;
-border-top: 2px solid #333;
-margin-top: 10px;
-}}
+.cart-count {{ position: absolute; top: -5px; right: -5px; background: #ff6b6b; color: white; width: 24px; height: 24px; border-radius: 50%; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; }}
 .product-image-modal-content {{ background: transparent !important; box-shadow: none !important; max-width: 90vw; padding: 20px; }}
 .product-image-modal-content img {{ max-width: 100%; max-height: 80vh; border-radius: 10px; box-shadow: 0 10px 40px rgba(0,0,0,0.5); }}
+.cart-modal-content {{ max-width: 500px; max-height: 80vh; overflow-y: auto; }}
+.cart-items {{ margin: 20px 0; text-align: left; }}
+.cart-empty {{ text-align: center; color: #999; padding: 20px; }}
+.cart-item {{ display: flex; justify-content: space-between; align-items: center; padding: 15px; border-bottom: 1px solid #eee; }}
+.cart-item-info {{ flex: 1; }}
+.cart-item-price {{ color: #666; font-size: 14px; margin-top: 5px; }}
+.cart-item-controls {{ display: flex; align-items: center; gap: 10px; }}
+.cart-item-controls button {{ background: #f0f0f0; border: none; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-size: 16px; font-weight: 700; }}
+.cart-item-controls button:hover {{ background: #e0e0e0; }}
+.cart-item-controls .remove-btn {{ background: #ff6b6b; color: white; }}
+.checkout-modal-content {{ max-width: 500px; max-height: 90vh; overflow-y: auto; }}
+.form-group {{ margin-bottom: 15px; text-align: left; }}
+.form-group label {{ display: block; margin-bottom: 5px; font-weight: 600; color: #333; }}
+.form-group .form-input {{ width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; }}
+.form-group .form-textarea {{ min-height: 80px; resize: vertical; }}
+.cart-total {{ text-align: right; font-size: 18px; padding: 15px; border-top: 2px solid #333; margin-top: 10px; }}
+/* ===== SHOWCASE CAROUSEL ===== */
+.showcase-section {{ margin-top: 30px; }}
+.showcase-carousel {{ display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 16px; padding: 10px 4px 20px; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }}
+.showcase-carousel::-webkit-scrollbar {{ height: 6px; }}
+.showcase-carousel::-webkit-scrollbar-thumb {{ background: {theme_color}; border-radius: 10px; }}
+.showcase-card {{ flex: 0 0 260px; scroll-snap-align: center; border-radius: 16px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,0.1); transition: transform 0.3s ease; background: white; }}
+.showcase-card:hover {{ transform: translateY(-6px); }}
+.showcase-card img {{ width: 100%; height: 160px; object-fit: cover; }}
+.showcase-placeholder {{ width: 100%; height: 160px; background: linear-gradient(135deg, {theme_color}, #ec4899); display: flex; align-items: center; justify-content: center; font-size: 48px; }}
+.showcase-caption {{ padding: 14px; }}
+.showcase-caption h3 {{ font-size: 16px; font-weight: 700; margin-bottom: 6px; color: {theme_styles['text']}; }}
+.showcase-caption p {{ font-size: 13px; color: #666; margin: 0; }}
+body.dark-mode .showcase-card {{ background: #2d2d2d; }}
+body.dark-mode .showcase-caption p {{ color: #aaa; }}
 </style>
 </head>
 <body data-dark-mode="{str(dark_mode).lower()}">
@@ -1318,6 +1108,12 @@ let purchasedItems = JSON.parse(localStorage.getItem('purchasedItems') || '[]');
 let contactMessages = JSON.parse(localStorage.getItem('contactMessages') || '[]');
 let clickData = JSON.parse(localStorage.getItem('clickData') || '[]');
 let linkStats = JSON.parse(localStorage.getItem('linkStats') || '{{}}');
+let heatmapInstance = null;
+try {{
+if (typeof h337 !== 'undefined') {{
+heatmapInstance = h337.create({{ container: document.getElementById('heatmap-container'), radius: 25, maxOpacity: 0.6 }});
+}}
+}} catch(e) {{ console.log('Heatmap init skipped'); }}
 document.addEventListener('DOMContentLoaded', function() {{
 purchasedItems.forEach(id => {{
 const link = document.getElementById(id);
@@ -1341,7 +1137,7 @@ const linkId = element.id;
 if (!linkStats[linkId]) linkStats[linkId] = {{ title: element.dataset.title, count: 0 }};
 linkStats[linkId].count++;
 localStorage.setItem('linkStats', JSON.stringify(linkStats));
-heatmapInstance.addData({{ x: event.pageX, y: event.pageY, value: 1 }});
+if (heatmapInstance) {{ heatmapInstance.addData({{ x: event.pageX, y: event.pageY, value: 1 }}); }}
 clickData.push({{ x: event.pageX, y: event.pageY, time: new Date().toISOString(), linkId: linkId }});
 localStorage.setItem('clickData', JSON.stringify(clickData));
 }}
@@ -1357,28 +1153,7 @@ setTimeout(() => window.open(currentLink.dataset.url, '_blank'), 500);
 }}
 }}
 function closeModal() {{ document.getElementById('paymentModal').classList.remove('show'); currentLink = null; }}
-function buyProduct(title, price, link) {{
-currentProductLink = link;
-document.getElementById('productModalTitle').textContent = title;
-document.getElementById('productModalPrice').textContent = '$' + price;
-document.getElementById('productModal').classList.add('show');
-}}
-function confirmProductPurchase() {{
-alert('✅ Дякуємо за покупку! (це демо)');
-closeProductModal();
-if (currentProductLink && currentProductLink !== '#') window.open(currentProductLink, '_blank');
-}}
-function closeProductModal() {{ document.getElementById('productModal').classList.remove('show'); currentProductLink = null; }}
 function closeProductImageModal() {{ document.getElementById('productImageModal').classList.remove('show'); }}
-function submitContactForm(event) {{
-event.preventDefault();
-const form = event.target;
-contactMessages.push({{ name: form.name.value, email: form.email.value, message: form.message.value, time: new Date().toISOString() }});
-localStorage.setItem('contactMessages', JSON.stringify(contactMessages));
-form.style.display = 'none';
-document.getElementById('form-success').style.display = 'block';
-setTimeout(() => {{ form.reset(); form.style.display = 'flex'; document.getElementById('form-success').style.display = 'none'; }}, 3000);
-}}
 let currentSlide = 0;
 function openLightbox(index) {{
 currentSlide = index;
@@ -1391,25 +1166,13 @@ let deferredPrompt;
 window.addEventListener('beforeinstallprompt', (e) => {{ e.preventDefault(); deferredPrompt = e; document.getElementById('pwaBanner').classList.add('show'); }});
 function installPWA() {{
 if (deferredPrompt) {{ deferredPrompt.prompt(); deferredPrompt.userChoice.then(() => {{ deferredPrompt = null; closeBanner(); }}); }}
-else {{ alert('📱 iOS: "Поділитися" → "На екран Домашнього"\
-📱 Android: меню ⋮ → "Встановити додаток"'); closeBanner(); }}
+else {{ alert('📱 iOS: "Поділитися" → "На екран Домашнього"\\n📱 Android: меню ⋮ → "Встановити додаток"'); closeBanner(); }}
 }}
 function closeBanner() {{ document.getElementById('pwaBanner').classList.remove('show'); }}
 function toggleDarkMode() {{
 const body = document.body, btn = document.getElementById('themeToggle');
 if (body.classList.contains('dark-mode')) {{ body.classList.remove('dark-mode'); btn.textContent = '🌙'; localStorage.setItem('darkMode', 'false'); }}
 else {{ body.classList.add('dark-mode'); btn.textContent = '☀️'; localStorage.setItem('darkMode', 'true'); }}
-}}
-function toggleHeatmap() {{
-const container = document.getElementById('heatmap-container'), panel = document.getElementById('statsPanel');
-if (container.classList.contains('active')) {{
-container.classList.remove('active');
-panel.classList.remove('show');
-}} else {{
-container.classList.add('active');
-panel.classList.add('show');
-updateStats();
-}}
 }}
 function setPeriod(period) {{
 currentPeriod = period;
@@ -1433,7 +1196,7 @@ const filteredClickData = filterDataByPeriod(clickData, currentPeriod);
 const periodLinkStats = {{}};
 filteredClickData.forEach(click => {{
 if (click.linkId) {{
-if (!periodLinkStats[click.linkId]) periodLinkStats[click.linkId] = {{ title: linkStats[click.linkId]?.title || 'Невідомо', count: 0 }};
+if (!periodLinkStats[click.linkId]) periodLinkStats[click.linkId] = {{ title: (linkStats[click.linkId] && linkStats[click.linkId].title) || 'Невідомо', count: 0 }};
 periodLinkStats[click.linkId].count++;
 }}
 }});
@@ -1446,7 +1209,6 @@ if (html === '') html = '<p style="color: #999;">Поки немає клікі�
 html += '<div style="margin-top: 15px; padding-top: 15px; border-top: 2px solid #eee;">';
 html += '<div class="period-info">📅 Статистика ' + getPeriodLabel(currentPeriod) + '</div>';
 html += '<div class="stat-item"><strong>Кліків по посиланнях:</strong><strong>' + totalClicks + '</strong></div>';
-html += '<div class="stat-item"><strong>Загальних кліків:</strong><strong>' + filteredClickData.length + '</strong></div>';
 html += '<div class="stat-item"><strong>Повідомлень:</strong><strong>' + contactMessages.length + '</strong></div>';
 html += '</div>';
 statsContent.innerHTML = html;
@@ -1469,17 +1231,16 @@ document.getElementById('minutes').textContent = String(Math.floor((distance % (
 document.getElementById('seconds').textContent = String(Math.floor((distance % (1000 * 60)) / 1000)).padStart(2, '0');
 }}
 if (document.getElementById('countdown')) {{ updateCountdown(); setInterval(updateCountdown, 1000); }}
-
 document.addEventListener('DOMContentLoaded', function() {{
-    const carousels = document.querySelectorAll('.showcase-carousel');
-    carousels.forEach(carousel => {{
-        carousel.addEventListener('wheel', function(e) {{
-            if (e.deltaY !== 0) {{
-                e.preventDefault();
-                carousel.scrollLeft += e.deltaY;
-            }}
-        }}, {{ passive: false }});
-    }});
+const carousels = document.querySelectorAll('.showcase-carousel');
+carousels.forEach(carousel => {{
+carousel.addEventListener('wheel', function(e) {{
+if (e.deltaY !== 0) {{
+e.preventDefault();
+carousel.scrollLeft += e.deltaY;
+}}
+}}, {{ passive: false }});
+}});
 }});
 </script>
 </body>
@@ -1508,7 +1269,6 @@ if public_user_id:
         st.stop()
     links = db.load_links(public_user_id) or []
     products = db.load_products(public_user_id) or []
-    import json
     config = {}
     if profile.get('site_config'):
         try:
@@ -1519,12 +1279,6 @@ if public_user_id:
         except Exception as e:
             print(f"Помилка читання JSON: {e}")
             config = {}
-    print(f"🔍 ДІАГНОСТИКА публічного сайту:")
-    print(f"  - Розмір site_config: {len(str(config))} символів")
-    print(f"  - FAQ items: {len(config.get('faq_items', []))} шт")
-    print(f"  - Contact title: '{config.get('contact_title', '')}'")
-    print(f"  - Contact email: '{config.get('contact_email', '')}'")
-    print(f"  - Усі ключі в config: {list(config.keys())}")
     html_content = generate_full_html(
         name=profile.get('name') or config.get('name', 'SmartLink'),
         bio=profile.get('bio') or config.get('bio', ''),
@@ -1552,6 +1306,7 @@ if public_user_id:
         supabase_url=os.getenv('SUPABASE_URL', 'https://nwuijdpamsijypmviwra.supabase.co'),
         supabase_anon_key=os.getenv('SUPABASE_KEY', ''),
         profile_id=str(public_user_id),
+        og_image_url=config.get('og_image_url', ''),
         showcase_items=config.get('showcase_items', [])
     )
     st.markdown(
@@ -1653,42 +1408,17 @@ box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4) !important;
 position: relative;
 overflow: hidden;
 }
-.stButton > button::before {
-content: '';
-position: absolute;
-top: 50%;
-left: 50%;
-width: 0;
-height: 0;
-border-radius: 50%;
-background: rgba(255, 255, 255, 0.3);
-transform: translate(-50%, -50%);
-transition: width 0.6s, height 0.6s;
-}
 .stButton > button:hover {
 transform: translateY(-3px) scale(1.02) !important;
 box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6) !important;
 filter: brightness(1.1) !important;
 }
-.stButton > button:hover::before {
-width: 300px;
-height: 300px;
-}
-.stButton > button:active {
-transform: translateY(-1px) scale(1) !important;
-}
 .stButton > button[kind="primary"] {
 background: linear-gradient(135deg, #00c853 0%, #009624 100%) !important;
 box-shadow: 0 4px 15px rgba(0, 200, 83, 0.4) !important;
-animation: pulse 2s infinite;
-}
-@keyframes pulse {
-0%, 100% { box-shadow: 0 4px 15px rgba(0, 200, 83, 0.4); }
-50% { box-shadow: 0 4px 25px rgba(0, 200, 83, 0.7); }
 }
 .stButton > button[kind="primary"]:hover {
 box-shadow: 0 8px 30px rgba(0, 200, 83, 0.7) !important;
-animation: none;
 }
 .stTextInput > div > div > input,
 .stTextArea > div > div > textarea,
@@ -1707,11 +1437,6 @@ font-size: 15px !important;
 border-color: #667eea !important;
 box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1) !important;
 outline: none !important;
-transform: translateY(-1px);
-}
-.stTextInput > div > div > input:hover,
-.stTextArea > div > div > textarea:hover {
-border-color: #999 !important;
 }
 .stTabs [data-baseweb="tab-list"] {
 gap: 10px !important;
@@ -1728,7 +1453,6 @@ border-radius: 12px !important;
 color: #666 !important;
 font-weight: 600 !important;
 transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
-position: relative;
 }
 .stTabs [data-baseweb="tab"]:hover {
 background: rgba(102, 126, 234, 0.1) !important;
@@ -1754,47 +1478,15 @@ background: rgba(102, 126, 234, 0.1) !important;
 border-color: #667eea !important;
 transform: translateX(5px);
 }
-.streamlit-expanderContent {
-animation: slideDown 0.3s ease;
-}
 .stAlert {
 border-radius: 12px !important;
 border: none !important;
 box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08) !important;
 padding: 16px 20px !important;
-animation: slideIn 0.4s ease;
-}
-@keyframes slideIn {
-from { opacity: 0; transform: translateX(-20px); }
-to { opacity: 1; transform: translateX(0); }
 }
 .stProgress > div > div > div > div {
 background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
 border-radius: 10px !important;
-transition: width 0.5s ease;
-}
-[data-testid="column"] {
-padding: 12px !important;
-transition: transform 0.3s ease;
-}
-[data-testid="column"]:hover {
-transform: translateY(-2px);
-}
-.stRadio > div {
-background: rgba(102, 126, 234, 0.03) !important;
-padding: 12px !important;
-border-radius: 12px !important;
-transition: all 0.3s ease;
-}
-.stRadio > div:hover {
-background: rgba(102, 126, 234, 0.08) !important;
-}
-.stCheckbox > label {
-font-weight: 500 !important;
-transition: color 0.3s ease;
-}
-.stCheckbox > label:hover {
-color: #667eea !important;
 }
 hr {
 border: none !important;
@@ -1812,24 +1504,6 @@ transition: all 0.3s ease;
 .stFileUploader:hover {
 background: rgba(102, 126, 234, 0.1) !important;
 border-color: #764ba2 !important;
-}
-.stColorPicker > div > div {
-border-radius: 12px !important;
-overflow: hidden !important;
-box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1) !important;
-}
-[data-testid="stVerticalBlock"] {
-animation: fadeInUp 0.5s ease;
-}
-@keyframes fadeInUp {
-from {
-opacity: 0;
-transform: translateY(20px);
-}
-to {
-opacity: 1;
-transform: translateY(0);
-}
 }
 ::-webkit-scrollbar {
 width: 10px;
@@ -1958,8 +1632,7 @@ with tab1:
         value=st.session_state.get('telegram_chat_id_value', ''),
         placeholder="Наприклад: 811222873",
         help="Ваш ID у Telegram. Дізнатися можна у бота @userinfobot",
-        key="telegram_chat_id_input_unique"
-    )
+        key="telegram_chat_id_input_unique")
     st.session_state['telegram_chat_id_value'] = telegram_chat_id
     if telegram_chat_id:
         progress_items += 1
@@ -2143,7 +1816,6 @@ with tab1:
             with st.spinner("🚀 Публікуємо ваш сайт..."):
                 save_config_to_supabase(st.session_state.user_id)
                 final_bio = st.session_state.get('generated_bio', bio) if 'generated_bio' in st.session_state else bio
-                print(f"🔍 ДЕТЕКТОР: Email перед відправкою в генератор = '{st.session_state.get('contact_email', 'ПУСТО')}'")
                 html_content = generate_full_html(
                     name=name, bio=final_bio, avatar_image_data_uri=avatar_image_data_uri,
                     links=st.session_state.links_list, theme_color=theme_color, theme_choice=theme_choice,
@@ -2160,6 +1832,7 @@ with tab1:
                     supabase_url=os.getenv('SUPABASE_URL', 'https://nwuijdpamsijypmviwra.supabase.co'),
                     supabase_anon_key=os.getenv('SUPABASE_KEY', ''),
                     profile_id=str(st.session_state.user_id),
+                    og_image_url=st.session_state.get('og_image_url', ''),
                     showcase_items=st.session_state.get('showcase_items', [])
                 )
                 public_url = f"https://smartlinks.streamlit.app/?user={st.session_state.user_id}"
@@ -2385,7 +2058,7 @@ with tab2:
     with st.expander("🎞️ GIF анімація"):
         current_plan = get_user_plan_status(st.session_state.user_id)
         if not current_plan['has_gif']:
-            st.warning("🔒 GIF-анімація доступна тільки на тарифі Pro. [Оновити тариф](#)")
+            st.warning("🔒 GIF-анімація доступна тільки на тарифі Pro.")
         else:
             gif_url = st.text_input("URL GIF", value=st.session_state.gif_url, placeholder="https://media.giphy.com/...")
             st.session_state.gif_url = gif_url
@@ -2401,11 +2074,7 @@ with tab2:
         with col_add:
             if st.button("➕ Додати картку", key="add_showcase"):
                 if len(st.session_state.showcase_items) < 6:
-                    st.session_state.showcase_items.append({
-                        'image': '',
-                        'title': '',
-                        'description': ''
-                    })
+                    st.session_state.showcase_items.append({'image': '', 'title': '', 'description': ''})
                     st.rerun()
                 else:
                     st.warning("⚠️ Максимум 6 карток")
@@ -2415,29 +2084,15 @@ with tab2:
             with st.expander(f"🎨 Картка {i+1}", expanded=(i == 0)):
                 col1, col2 = st.columns([1, 3])
                 with col1:
-                    uploaded_img = st.file_uploader(
-                        f"Зображення {i+1}",
-                        type=['png', 'jpg', 'jpeg'],
-                        key=f"showcase_img_{i}"
-                    )
+                    uploaded_img = st.file_uploader(f"Зображення {i+1}", type=['png', 'jpg', 'jpeg'], key=f"showcase_img_{i}")
                     if uploaded_img:
                         img_url = upload_image_to_storage(uploaded_img, folder='showcase')
                         st.session_state.showcase_items[i]['image'] = img_url
                     if item.get('image'):
                         st.image(item['image'], width=150)
                 with col2:
-                    st.session_state.showcase_items[i]['title'] = st.text_input(
-                        "Заголовок",
-                        value=item.get('title', ''),
-                        placeholder="💇‍♀️ Портфоліо",
-                        key=f"showcase_title_{i}"
-                    )
-                    st.session_state.showcase_items[i]['description'] = st.text_input(
-                        "Підпис",
-                        value=item.get('description', ''),
-                        placeholder="Покажи свої роботи",
-                        key=f"showcase_desc_{i}"
-                    )
+                    st.session_state.showcase_items[i]['title'] = st.text_input("Заголовок", value=item.get('title', ''), placeholder="💇‍♀️ Портфоліо", key=f"showcase_title_{i}")
+                    st.session_state.showcase_items[i]['description'] = st.text_input("Підпис", value=item.get('description', ''), placeholder="Покажи свої роботи", key=f"showcase_desc_{i}")
                 if st.button("🗑️ Видалити картку", key=f"del_showcase_{i}"):
                     st.session_state.showcase_items.pop(i)
                     st.rerun()
@@ -2486,7 +2141,7 @@ with tab5:
 """)
     st.markdown("---")
     st.subheader("💎 Оберіть свій тариф")
-    st.caption("Ви можете змінити тариф у будь-який момент у вкладкі '📝 Створити сайт'")
+    st.caption("Ви можете змінити тариф у будь-який момент у вкладці '📝 Створити сайт'")
     col_p1, col_p2, col_p3 = st.columns(3)
     with col_p1:
         st.markdown("""
