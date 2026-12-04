@@ -1266,7 +1266,13 @@ margin-top: 10px;
 <body data-dark-mode="{str(dark_mode).lower()}">
 <div id="heatmap-container"></div>
 <button class="theme-toggle" id="themeToggle" onclick="toggleDarkMode()" aria-label="Перемкнути тему">🌙</button>
-
+<div class="container">
+<div class="avatar">{avatar_html}</div>
+<h1>{name}</h1>
+<p class="bio">{bio}</p>
+<div class="links" id="linksContainer">{links_html}</div>
+{extra_blocks}
+</div>
 <a href="https://share.streamlit.io/user/smartlink-ua" target="_blank" class="smartlink-badge">
 🚀 SmartLink
 </a>
