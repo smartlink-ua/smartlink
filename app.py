@@ -941,14 +941,13 @@ onclick="handleLinkClick(event, this)" aria-label="{link['title']}">
 {link['title']}{'<span class="price-badge">$' + str(link.get('price', 0)) + '</span>' if link.get('is_paid') else ''}
 </a>""" for link in links])
     
-    # ✅ ЗМІНА 1: Showcase тепер генерується окремо, а не в extra_blocks
     extra_blocks = generate_gif_block(gif_url, gif_caption) + generate_quote_block(quote_text, quote_author) + \
         generate_features_block(features) + generate_gallery_block(gallery_images) + \
         generate_products_block(products, theme_color) + generate_faq_block(faq_items) + \
         generate_countdown_block(countdown_date, countdown_title) + \
         generate_contact_form_block(contact_title, contact_info, contact_email, name) + generate_custom_html_block(custom_html)
     
-    showcase_html = generate_showcase_block(showcase_items, theme_color, theme_styles)
+    showcase_html = ""  # Тимчасово вимикаємо showcase
 
     return f"""<!DOCTYPE html>
 <html lang="uk">
