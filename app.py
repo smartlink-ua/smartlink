@@ -1233,6 +1233,8 @@ document.getElementById('minutes').textContent = String(Math.floor((distance % (
 document.getElementById('seconds').textContent = String(Math.floor((distance % (1000 * 60)) / 1000)).padStart(2, '0');
 }}
 if (document.getElementById('countdown')) {{ updateCountdown(); setInterval(updateCountdown, 1000); }}
+
+// Горизонтальний скролінг колесом мишки для showcase carousel
 document.addEventListener('DOMContentLoaded', function() {{
     const carousels = document.querySelectorAll('.showcase-carousel');
     carousels.forEach(carousel => {{
