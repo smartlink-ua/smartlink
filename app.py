@@ -1238,8 +1238,8 @@ document.addEventListener('DOMContentLoaded', function() {{
     carousels.forEach(carousel => {{
         carousel.addEventListener('wheel', function(e) {{
             if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {{
-                e.preventDefault();
                 carousel.scrollLeft += e.deltaY;
+                e.preventDefault();
             }}
         }}, {{ passive: false }});
     }});
