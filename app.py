@@ -845,8 +845,9 @@ onclick="handleLinkClick(event, this)" aria-label="{link['title']}">
         generate_features_block(features) + generate_gallery_block(gallery_images) + \
         generate_products_block(products, theme_color) + generate_faq_block(faq_items) + \
         generate_countdown_block(countdown_date, countdown_title) + \
-        generate_contact_form_block(contact_title, contact_info, contact_email, name) + generate_custom_html_block(custom_html) + \
-        generate_showcase_block(showcase_items, theme_color, theme_styles)
+        generate_contact_form_block(contact_title, contact_info, contact_email, name) + generate_custom_html_block(custom_html)
+    
+    showcase_html = generate_showcase_block(showcase_items, theme_color, theme_styles)
     return f"""<!DOCTYPE html>
 <html lang="uk">
 <head>
@@ -1060,6 +1061,7 @@ body.dark-mode .showcase-caption p {{ color: #aaa; }}
 <div class="avatar">{avatar_html}</div>
 <h1>{name}</h1>
 <p class="bio">{bio}</p>
+{showcase_html}
 <div class="links" id="linksContainer">{links_html}</div>
 {extra_blocks}
 </div>
@@ -1232,15 +1234,15 @@ document.getElementById('seconds').textContent = String(Math.floor((distance % (
 }}
 if (document.getElementById('countdown')) {{ updateCountdown(); setInterval(updateCountdown, 1000); }}
 document.addEventListener('DOMContentLoaded', function() {{
-const carousels = document.querySelectorAll('.showcase-carousel');
-carousels.forEach(carousel => {{
-carousel.addEventListener('wheel', function(e) {{
-if (e.deltaY !== 0) {{
-e.preventDefault();
-carousel.scrollLeft += e.deltaY;
-}}
-}}, {{ passive: false }});
-}});
+    const carousels = document.querySelectorAll('.showcase-carousel');
+    carousels.forEach(carousel => {{
+        carousel.addEventListener('wheel', function(e) {{
+            if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {{
+                e.preventDefault();
+                carousel.scrollLeft += e.deltaY;
+            }}
+        }}, {{ passive: false }});
+    }});
 }});
 </script>
 </body>
