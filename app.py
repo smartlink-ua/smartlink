@@ -1809,6 +1809,19 @@ with tab1:
             st.success("✅ Опис згенеровано!")
             st.info(f"💡 **Згенерований опис:**\n{generated_bio}")
             st.session_state.generated_bio = generated_bio
+    st.markdown("---")
+    st.markdown("""
+<div style="background: linear-gradient(135deg, #667eea11 0%, #764ba211 100%); border: 1px solid #667eea; border-radius: 15px; padding: 20px; margin-bottom: 20px;">
+<h3 style="margin-top: 0; color: #667eea;">💡 Не знаєте, як може виглядати ваш сайт?</h3>
+<p style="margin-bottom: 15px; color: #555;">Подивіться на готові приклади для різних ніш:</p>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;">
+<a href="https://smartlinks.streamlit.app/?user=1b1d55c1-96b6-4b62-b4ef-a90f2eba585e" target="_blank" style="background: white; padding: 8px 15px; border-radius: 20px; text-decoration: none; color: #333; font-weight: 600; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">💇‍♀️ Салон краси</a>
+<a href="https://smartlinks.streamlit.app/?user=b464687a-eca2-454e-8346-0b7bb89270b1" target="_blank" style="background: white; padding: 8px 15px; border-radius: 20px; text-decoration: none; color: #333; font-weight: 600; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">📚 Репетитор</a>
+<a href="https://smartlinks.streamlit.app/?user=31c11c5e-dec8-4e15-be9f-d9f173cd3971" target="_blank" style="background: white; padding: 8px 15px; border-radius: 20px; text-decoration: none; color: #333; font-weight: 600; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">🛍️ Магазин</a>
+<a href="https://smartlinks.streamlit.app/?user=a9da8115-500b-451b-b98c-a106912c340f" target="_blank" style="background: white; padding: 8px 15px; border-radius: 20px; text-decoration: none; color: #333; font-weight: 600; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">📸 Блогер</a>
+</div>
+</div>
+""", unsafe_allow_html=True)
     if st.button("✨ Згенерувати мій сайт", type="primary", key="generate_site_main"):
         if not name:
             st.error("Будь ласка, введи своє ім'я!")
@@ -1847,7 +1860,7 @@ with tab1:
 💡 *Скопіюйте це посилання та відкрийте його в новій вкладці (або на телефоні), щоб побачити, як ваш сайт виглядає для відвідувачів.*
 """)
                 st.subheader("👀 Попередній перегляд:")
-                st.components.v1.html(html_content, height=600, scrolling=True)
+                st.components.v1.html(html_content, height=1200, scrolling=True)
     st.markdown("---")
     st.subheader("💾 Збереження та завантаження")
     col1, col2 = st.columns(2)
