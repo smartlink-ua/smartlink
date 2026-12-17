@@ -96,8 +96,27 @@ BIO_TEMPLATES = {
 CONFIG_FILE = "last_config.json"
 
 # ============================================================================
+# НАЛАШТУВАННЯ ДЛЯ ТЕСТУВАННЯ
+# ============================================================================
+ENABLE_EMAIL_VALIDATION = True  # Змініть на False, щоб вимкнути перевірки при тестуванні
+MIN_PASSWORD_LENGTH = 6         # Мінімальна довжина пароля
+
+# ============================================================================
 # ДОПОМІЖНІ ФУНКЦІЇ
 # ============================================================================
+def _handle_registration_result(result, reg_name):
+    """Обробка результату реєстрації (успіх або помилка)"""
+    if result['success']:
+        st.session_state.user_id = result['user_id']
+        db.save_profile(st.session_state.user_id, {'name': reg_name, 'telegram_chat_id': ''})
+        st.success("✅ Реєстрація успішна! Ласкаво просимо.")
+        st.rerun()
+    else:
+        error_msg = result.get('error', '').lower()
+        if 'already' in error_msg or 'exists' in error_msg or 'duplicate' in error_msg:
+            st.error("❌ Користувач з таким email вже існує. Спробуйте увійти.")
+        else:
+            st.error(f"❌ Помилка: {result['error']}")
 def generate_icon_svg(name: str, color: str = "#667eea") -> str:
     letter = name[0].upper() if name else "M"
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
@@ -1553,17 +1572,28 @@ if not st.session_state.user_id:
             reg_password = st.text_input("Пароль (мінімум 6 символів)", type="password")
             reg_submit = st.form_submit_button("Зареєструватися")
             if reg_submit:
-                if reg_name and reg_email and reg_password:
-                    result = db.register_user(reg_email, reg_password, reg_name)
-                    if result['success']:
-                        st.session_state.user_id = result['user_id']
-                        db.save_profile(st.session_state.user_id, {'name': reg_name, 'telegram_chat_id': ''})
-                        st.success("✅ Реєстрація успішна! Ласкаво просимо.")
-                        st.rerun()
-                    else:
-                        st.error(f"❌ Помилка: {result['error']}")
-                else:
+                import re
+                
+                # 1. Перевірка на порожні поля (працює завжди)
+                if not reg_name or not reg_email or not reg_password:
                     st.warning("⚠️ Заповніть всі поля!")
+                    
+                # 2. Перевірка формату (працює ТІЛЬКИ якщо ENABLE_EMAIL_VALIDATION = True)
+                elif ENABLE_EMAIL_VALIDATION:
+                    email_pattern = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
+                    if not re.match(email_pattern, reg_email):
+                        st.error("❌ Невірний формат email. Приклад: user@example.com")
+                    elif len(reg_password) < MIN_PASSWORD_LENGTH:
+                        st.error(f"❌ Пароль має містити мінімум {MIN_PASSWORD_LENGTH} символів!")
+                    else:
+                        # Якщо всі перевірки пройдені — реєструємо
+                        result = db.register_user(reg_email, reg_password, reg_name)
+                        _handle_registration_result(result, reg_name)
+                        
+                # 3. Режим тестування (якщо ENABLE_EMAIL_VALIDATION = False)
+                else:
+                    result = db.register_user(reg_email, reg_password, reg_name)
+                    _handle_registration_result(result, reg_name)
     st.stop()
 
 st.markdown("""
