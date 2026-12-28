@@ -2163,6 +2163,18 @@ with tab4:
 
 with tab5:
     st.header("ℹ️ Допомога та Тарифи")
+    st.markdown("---")
+    st.subheader("🎥 Відеоінструкція: Як створити сайт за 5 хвилин")
+    st.markdown("""
+<div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; max-width: 100%; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
+<iframe src="https://www.youtube.com/embed/qcQXxeUXMxk" 
+        style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; border-radius: 15px;" 
+        allowfullscreen>
+</iframe>
+</div>
+""", unsafe_allow_html=True)
+    st.caption("💡 Дивіться повну інструкцію по створенню сайту")
+    st.markdown("---")
     st.subheader("🚀 Як створити свій сайт за 3 кроки?")
     st.markdown("""
 1. **📝 Заповніть анкету**: Введіть своє ім'я, додайте аватар та короткий опис.
